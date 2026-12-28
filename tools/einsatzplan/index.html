@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einsatzplan Reinigung</title>
+<meta name="claude:search" content="Einsatzplanung für Reinigungsdienste: Die Objektbetreuerin plant Mitarbeitende in einem Wochenraster pro Objekt und Tag. Zeigt Überschneidungen, fehlende Ruhezeiten, Überstunden und offene Einsätze. Daten bleiben lokal im Browser, mit Sicherung per Kopieren und Einfügen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Schriften lokal (SIL OFL, siehe fonts/OFL.txt), keine Anfragen an externe Server */
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:500 700;font-display:swap;src:url("fonts/bricolage-grotesque-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/figtree-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg:#F4F6F8;--surface:#FFFFFF;--ink:#1A2230;--muted:#5A6577;--line:#D9DEE6;
+  --accent:#0E6B6B;--accent-ink:#FFFFFF;--accent-soft:#DDF0EF;
+  --warn:#9A5200;--warn-soft:#FBEBD2;--bad:#B3261E;--bad-soft:#F9DEDC;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161D;--surface:#1A212B;--ink:#E7EBF1;--muted:#9AA4B4;--line:#2C3644;
+    --accent:#52B8B3;--accent-ink:#0A1A1A;--accent-soft:#1C3939;
+    --warn:#E5A550;--warn-soft:#3A2D16;--bad:#F29A93;--bad-soft:#3F1D1B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161D;--surface:#1A212B;--ink:#E7EBF1;--muted:#9AA4B4;--line:#2C3644;
+  --accent:#52B8B3;--accent-ink:#0A1A1A;--accent-soft:#1C3939;
+  --warn:#E5A550;--warn-soft:#3A2D16;--bad:#F29A93;--bad-soft:#3F1D1B;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.5}
+.app{max-width:1280px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:16px}
+h1{font-size:1.5rem;line-height:1.2;font-weight:700;margin:0;letter-spacing:-.01em}
+h2{font-size:1.0625rem;font-weight:600;margin:0 0 8px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{font:inherit;font-weight:500;border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 12px;border-radius:6px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+nav button:not([aria-selected="true"]):hover{border-color:var(--line);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger.solid{background:var(--bad);color:var(--surface)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.toolbar .week{font-weight:600;font-variant-numeric:tabular-nums;margin:0 8px}
+.toolbar .spacer{flex:1}
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;min-width:860px;width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:6px;text-align:left}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th:last-child,td:last-child{border-right:0}
+thead th{font-weight:600;font-size:.875rem;background:var(--bg);font-variant-numeric:tabular-nums}
+th.site{width:170px;font-weight:600;position:sticky;left:0;background:var(--surface);z-index:1}
+.today{background:var(--accent-soft)}
+thead th.today{background:var(--accent-soft)}
+td{min-width:112px}
+.chip{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));background:var(--surface);color:var(--ink);border-radius:4px;padding:4px 6px;margin-bottom:4px;font:inherit;font-size:.8125rem;line-height:1.3;cursor:pointer}
+.chip:hover{border-color:var(--ink);border-left-color:var(--c,var(--accent))}
+.chip .t{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+.chip.open{background:var(--warn-soft);border-style:dashed;border-left-style:solid;border-left-color:var(--warn)}
+.chip.bad{background:var(--bad-soft);border-color:var(--bad)}
+.add{display:block;width:100%;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:4px;padding:2px 0;font:inherit;cursor:pointer;min-height:28px}
+.add:hover{border-color:var(--accent);color:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.issues{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.issues li{padding:6px 10px;border-left:4px solid var(--muted);background:var(--bg);border-radius:0 4px 4px 0;font-size:.9375rem}
+.issues li.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.issues li.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.issues li.ok{border-left-color:var(--accent);background:var(--accent-soft)}
+.load{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:4px 10px;align-items:center;margin:0 0 8px;font-size:.9375rem}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar.over i{background:var(--bad)}
+.bar.max i{background:var(--bad)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+form.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.875rem;font-weight:500}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px;max-width:100%}
+textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8125rem;min-height:120px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:14px minmax(120px,2fr) minmax(140px,1.2fr) minmax(80px,1fr) auto auto;gap:8px;align-items:center}
+.row.site{grid-template-columns:minmax(120px,1fr) minmax(120px,2fr) auto}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.scroll-x{overflow-x:auto}
+.banner{padding:10px 14px;border-radius:6px;background:var(--warn-soft);border-left:4px solid var(--warn);margin-bottom:12px}
+.empty{padding:32px 16px;text-align:center}
+.empty p{max-width:52ch;margin:0 auto 16px}
+.empty .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#modal[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(10,15,22,.55)}
+.sheet{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(480px,100%);max-height:100%;overflow:auto}
+.sheet h2{font-size:1.125rem;margin-bottom:12px}
+.fields{display:grid;gap:12px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-weight:500}
+.actions-row{display:flex;flex-wrap:wrap;gap:8px}
+.actions-row .spacer{flex:1}
+.err{color:var(--bad);font-size:.875rem;min-height:1.2em;margin:-4px 0 8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:.9375rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.show{opacity:1}
+ul.plain{margin:0 0 12px;padding-left:20px}
+ul.plain li{margin-bottom:4px}
+.abs{display:block;font-size:.8125rem;padding:2px 0}
+.abs small{color:var(--muted)}
+table.abs-t{min-width:560px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.addr{display:block;font-weight:400;color:var(--muted);font-size:.75rem;margin-top:2px}
+.site-card{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:12px}
+.site-head{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.site-card fieldset{border:0;padding:0;margin:0}
+.site-card legend{font-size:.875rem;font-weight:500;margin-bottom:4px;padding:0}
+.hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 12px}
+.hrow{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;align-items:center}
+.hrow input{min-width:0}
+.alertbox{border:1px solid var(--line);border-left:6px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.alertbox.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.alertbox.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.alertbox .issues{margin-top:8px}
+.chk{flex-direction:row;align-items:center;gap:6px;font-weight:500;margin-left:8px}
+.days label.ov{border-color:var(--bad);background:var(--bad-soft)}
+.over{color:var(--bad);font-weight:600}
+.wk{margin-bottom:14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-md);background:var(--bg)}
+.wk h3{margin:0 0 4px}
+.wk-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:236px;overflow:auto}
+.wk-btn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 10px;cursor:pointer}
+.wk-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.wk-name{font-weight:600}
+.wk-free{color:var(--accent);font-weight:600;font-size:.875rem}
+.wk-act{font-size:.8125rem;font-weight:700;color:var(--accent);white-space:nowrap}
+.wk-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.wk-tag{font-size:.6875rem;font-weight:600;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.wk-tag.s{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.wk-tag.u,.wk-tag.k{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.wk-excl{margin-top:10px;font-size:.875rem}
+.wk-excl ul{margin:6px 0 0}
+.ico{vertical-align:-2px;margin-right:4px;flex:none}
+.ico.urlaub{color:var(--accent)}
+.ico.krank{color:var(--bad)}
+.ico.neutral{color:var(--muted)}
+.ico.schliess{color:var(--muted)}
+.abs-t td div{white-space:nowrap}
+.spr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px}
+h3{font-size:.9375rem;font-weight:600;margin:14px 0 6px}
+.badge{font-size:.6875rem;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:999px;vertical-align:middle}
+table.mini{min-width:0}
+table.mini th,table.mini td{border-right:0;padding:5px 6px;font-size:.875rem}
+table.mini thead th{background:transparent;color:var(--muted)}
+.gcal{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.gcal-side .panel{padding:12px}
+.gcal-cal{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;padding:4px 0;font-size:.9375rem}
+.gcal-cal input{accent-color:var(--c);width:16px;height:16px;min-height:0;padding:0;margin:0}
+.gcal-cal small{display:block}
+.gtitle{font-size:1.125rem;margin-left:8px}
+.gscroll{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:auto;max-height:640px}
+.gwrap{min-width:830px}
+.ghead{position:sticky;top:0;z-index:4;background:var(--surface);border-bottom:1px solid var(--line)}
+.grow,.gbody{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr))}
+.gdayh{text-align:center;padding:6px 0 4px;border-left:1px solid var(--line)}
+.gdayh small{display:block;font-size:.6875rem;font-weight:600;color:var(--muted);letter-spacing:.05em}
+.gdayh b{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:50%;font-size:1.125rem;font-weight:500}
+.gdayh.today b{background:var(--accent);color:var(--accent-ink)}
+.gdayh.today small{color:var(--accent)}
+.gallday{display:grid;grid-template-columns:56px minmax(0,1fr);border-top:1px solid var(--line)}
+.glbl{font-size:.6875rem;color:var(--muted);padding:6px 6px 0 0;text-align:right}
+.gabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:22px;gap:2px 0;padding:3px 0;min-height:28px;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100% / 7) 100%}
+.gab{font:inherit;font-size:.75rem;font-weight:500;text-align:left;border:0;border-radius:4px;margin:0 2px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;display:block;line-height:22px}
+.gab.urlaub{background:var(--accent-soft);color:var(--accent)}
+.gab.krank{background:var(--bad-soft);color:var(--bad)}
+.gab.neutral{background:var(--line);color:var(--ink)}
+.gab .ico{margin-right:4px}
+.gtimes{position:relative}
+.gtime{position:absolute;right:6px;transform:translateY(-50%);font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.gday{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:100% var(--hh)}
+.gday.today{background-color:color-mix(in srgb,var(--accent) 6%,transparent)}
+.gev{position:absolute;box-sizing:border-box;border:0;border-radius:6px;color:#fff;background:var(--c);font:inherit;font-size:.75rem;line-height:1.25;text-align:left;padding:2px 6px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px var(--surface)}
+.gev b{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+.gev .gn{display:block;opacity:.85}
+.gev:hover{filter:brightness(1.15)}
+.gev.bad{box-shadow:inset 0 0 0 2px var(--bad),0 0 0 1px var(--surface)}
+.gnow{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:3;pointer-events:none}
+.gnow::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+details>summary{cursor:pointer}
+.seg{display:inline-flex}
+.seg .btn{border-radius:0}
+.seg .btn:first-child{border-radius:6px 0 0 6px}
+.seg .btn:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.sprpeople{display:flex;flex-wrap:wrap;gap:4px 16px}
+@media (max-width:820px){.gcal{grid-template-columns:1fr}}
+.chip .vt{display:block;color:var(--muted);font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.closed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--muted) 16%,transparent) 6px 12px)}
+.cl{font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.cl small{display:block;font-weight:400}
+.stack{position:relative;margin-bottom:4px;padding:0 calc(var(--n)*7px) calc(var(--n)*7px) 0;min-height:58px}
+.stack>.chip{margin-bottom:0}
+.stack>.chip:first-child{position:relative;z-index:1;width:100%}
+.chip.ovl{position:absolute;left:calc(var(--i)*7px);top:calc(var(--i)*7px);right:0;bottom:0;width:auto;margin:0;z-index:calc(var(--i) + 1);box-shadow:-2px -2px 0 var(--surface),0 2px 6px rgba(0,0,0,.28)}
+.stack>.chip:hover{z-index:9}
+#tip{position:fixed;z-index:50;max-width:310px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.8125rem;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}
+#tip[hidden]{display:none}
+#tip dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+#tip dt{color:var(--muted)}
+#tip dd{margin:0}
+#tip .tbad{color:var(--bad);font-weight:600}
+tr.ovrow td{background:var(--warn-soft)}
+.loadhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px}
+.loadhead h2{margin:0}
+label.inl{flex-direction:row;align-items:center;gap:6px}
+.alertbox.compact{padding:0;margin-bottom:10px;font-size:.875rem}
+.alertbox.compact>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 10px;cursor:pointer;list-style:none}
+.alertbox.compact>summary::-webkit-details-marker{display:none}
+.alertbox.compact>summary::before{content:"\25B8";display:inline-block;width:1em;transition:transform .15s}
+.alertbox.compact[open]>summary::before{transform:rotate(90deg)}
+.alertbox.compact>section,.alertbox.compact.ok{padding:6px 10px}
+.atitle{font-weight:600}
+.achip{font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.achip.bad{color:var(--bad);border-color:var(--bad)}
+.achip.warn{color:var(--warn);border-color:var(--warn)}
+.alertbox.compact .issues{margin:0;padding:2px 10px 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:3px 10px;max-height:190px;overflow:auto}
+.alertbox.compact .issues li{padding:2px 8px;font-size:.8125rem;line-height:1.35;background:var(--surface)}
+@media (prefers-reduced-motion:reduce){.alertbox.compact>summary::before{transition:none}}
+@media (max-width:560px){
+  .row{grid-template-columns:14px 1fr}
+  .row>*:not(.dot){grid-column:2/-1}
+  .row.site{grid-template-columns:1fr auto}
+  .row.site .note{grid-column:1/-1;order:3}
+}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ===== Modernes Theme ===== */
+:root{
+  --bg:#EAF0F0;--surface:#FFFFFF;--ink:#12303A;--muted:#4E666D;--line:#D3DFE0;
+  --accent:#0F7C86;--accent-ink:#FFFFFF;--accent-soft:#D9EEF0;
+  --warn:#7F5A00;--warn-soft:#FFF1C2;--caution:#F2B705;--bad:#C2362B;--bad-soft:#FBE1DE;
+  --feiertag:#6F42A8;
+  --rail:#0F2A33;--rail-ink:#D5E6E9;--rail-muted:#8FB0B6;
+  --r-lg:14px;--r-md:9px;--r-sm:7px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C171B;--surface:#14252B;--ink:#E3EEF0;--muted:#9BB3B8;--line:#25393F;
+    --accent:#4CC3CC;--accent-ink:#04262A;--accent-soft:#143A40;
+    --warn:#F2C94C;--warn-soft:#3A3010;--bad:#F28B82;--bad-soft:#3E1E1B;--rail:#08151A;
+    --feiertag:#C4A8F2;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C171B;--surface:#14252B;--ink:#E3EEF0;--muted:#9BB3B8;--line:#25393F;
+  --accent:#4CC3CC;--accent-ink:#04262A;--accent-soft:#143A40;
+  --warn:#F2C94C;--warn-soft:#3A3010;--bad:#F28B82;--bad-soft:#3E1E1B;--rail:#08151A;
+  --feiertag:#C4A8F2;
+}
+body{font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,.brand b,.toolbar .week,.gtitle,th.site{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;letter-spacing:-.01em}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;align-self:start;height:100vh;background:var(--rail);color:var(--rail-ink);display:flex;flex-direction:column;padding:22px 12px 18px;gap:22px}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px}
+.brand .logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--caution);color:#12303A;flex:none}
+.brand b{display:block;font-size:1.1875rem;line-height:1.1;font-weight:700;color:#fff}
+.brand small{color:var(--rail-muted);font-size:.8125rem}
+.side nav{display:flex;flex-direction:column;gap:2px;flex-wrap:nowrap}
+.side nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 10px;border:0;border-radius:var(--r-md);background:transparent;color:var(--rail-ink);font:inherit;font-weight:500;cursor:pointer;position:relative}
+.side nav button:hover{background:rgba(255,255,255,.07);border:0}
+.side nav button[aria-selected="true"]{background:rgba(255,255,255,.13);color:#fff}
+.side nav button[aria-selected="true"]::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--caution)}
+.side nav svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side-foot{margin:auto 0 0;padding:0 8px;color:var(--rail-muted);font-size:.8125rem}
+.lbl-s{display:none}
+.content{min-width:0;padding:30px 34px 56px}
+#view{max-width:1240px}
+.pagehead{margin-bottom:20px}
+.pagehead h1{font-size:1.875rem;line-height:1.1;margin:0 0 6px;font-weight:700}
+.pagehead p{margin:0;color:var(--muted)}
+.panel{border-radius:var(--r-lg)}
+.btn{border-radius:var(--r-md);font-weight:600}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary,.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn.danger.solid,.btn.danger.solid:hover{background:var(--bad);color:#fff}
+input,select,textarea{border-radius:var(--r-md)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.toolbar{gap:8px 10px;margin-bottom:14px}
+.toolbar .week{font-size:1.25rem;font-weight:600;margin:0 6px}
+.gridwrap,.gscroll{border-radius:var(--r-lg)}
+thead th{background:transparent;color:var(--muted);font-weight:600;font-size:.8125rem;padding:10px 8px}
+thead th.today{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+td.today{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+thead th.feiertag{background:color-mix(in srgb,var(--feiertag) 10%,var(--surface));color:var(--feiertag)}
+td.feiertag{background-color:color-mix(in srgb,var(--feiertag) 10%,var(--surface))}
+td.feiertag.today{background-color:color-mix(in srgb,var(--feiertag) 12%,color-mix(in srgb,var(--accent) 5%,var(--surface)))}
+.feiertag-name{display:block;width:fit-content;max-width:100%;margin-top:3px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--feiertag) 16%,transparent);color:var(--feiertag);font-size:.6875rem;font-weight:700;line-height:1.4;white-space:normal}
+th.site{font-size:.9375rem;font-weight:600;box-shadow:1px 0 0 var(--line)}
+.chip{border-radius:8px;box-shadow:0 1px 2px rgba(18,48,58,.09);padding:5px 8px}
+.chip:hover{border-color:var(--ink)}
+.chip.open{border-left-color:var(--caution)}
+.chip .vt{text-transform:none;letter-spacing:0;font-weight:500}
+.add{border-radius:8px}
+.bar{height:9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.bar i{border-radius:999px}
+.alertbox{border-radius:var(--r-md)}
+.alertbox.compact,.alertbox.compact.warn,.alertbox.compact.bad,.alertbox.compact.ok{position:relative;overflow:hidden;border:1px solid var(--line)}
+.alertbox.compact::after{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(135deg,var(--caution) 0 5px,#16323a 5px 10px)}
+.alertbox.compact.bad::after{background:repeating-linear-gradient(135deg,var(--bad) 0 5px,#16323a 5px 10px)}
+.alertbox.compact.ok::after{background:var(--accent)}
+.alertbox.compact>summary{padding-left:20px}
+.alertbox.compact.ok{padding-left:20px}
+.alertbox.compact .issues{padding-left:20px}
+.sheet{border-radius:18px;border:0;box-shadow:0 24px 60px rgba(8,24,30,.4)}
+.scrim{backdrop-filter:blur(2px)}
+#toast{border-radius:14px;padding:10px 18px;width:max-content;max-width:min(92vw,560px);text-align:center}
+.sprpeople .gcal-cal small{display:inline-block}
+table.abs-t th,table.abs-t td{border-right:0;padding:10px 8px}
+@media (max-width:560px){.toolbar .week{font-size:1.0625rem}.toolbar .btn{padding:7px 12px}}
+#tip{border-radius:10px}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:0;z-index:40;border-top:1px solid rgba(255,255,255,.1)}
+  .brand,.side-foot{display:none}
+  .side nav{flex-direction:row;width:100%;justify-content:space-around}
+  .side nav button{flex-direction:column;gap:2px;padding:6px 2px;font-size:.6875rem;text-align:center;width:auto;flex:1;min-width:0;justify-content:center}
+  .side nav button[aria-selected="true"]::before{left:22%;right:22%;top:-6px;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
+  .lbl{display:none}
+  .lbl-s{display:inline}
+  .content{padding:18px 14px calc(92px + env(safe-area-inset-bottom,0px))}
+  .pagehead h1{font-size:1.5rem}
+  #toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
+/* Übersichten (Objekte, Team): gemeinsame Bausteine ov-… */
+.ov-tag{font-size:.6875rem;font-weight:600;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.ov-tag.u{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.ov-tag.s{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.ov-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ov-bar{align-items:end}
+.ov-bar .ov-s{flex:1 1 220px}
+.ov-bar input,.ov-bar select{min-width:0}
+.ov-count{margin:0 0 8px}
+.ov-t{min-width:980px}
+.ov-t tbody tr{cursor:pointer}
+.ov-t tbody tr:hover{background:var(--accent-soft)}
+.ov-t td{font-size:.9375rem}
+.ov-link{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.ov-link:hover{text-decoration:underline}
+.ov-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:.8125rem;overflow:hidden}
+.ov-chip.u{background:var(--accent-soft);border-color:transparent}
+.ov-chip span{padding:2px 4px 2px 10px}
+.ov-chip button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:2px 8px 2px 4px;cursor:pointer}
+.ov-chip button:hover{background:rgba(128,128,128,.2)}
+.ov-pick{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.ov-pick li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.ov-pick .ov-pn{flex:1 1 150px;font-weight:600}
+.ov-w{width:min(820px,100%)}
+.ov-w .site-card{border:0;padding:0}
+.ov-dh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.ov-dh h2{margin:0}
+@media (max-width:900px){
+  .ov-t{min-width:0}
+  .ov-t thead{display:none}
+  .ov-t tr{display:block;border-bottom:1px solid var(--line);padding:6px 2px}
+  .ov-t td{display:block;border:0;padding:2px 6px;min-width:0}
+  .ov-t td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:.75rem}
+}
+.team-cnt{display:inline-block;min-width:1.5em;text-align:center;font-weight:700;font-size:.75rem;border-radius:999px;padding:0 6px;background:var(--accent-soft);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c3.6 4.3 6 7.1 6 10.2a6 6 0 0 1-12 0c0-3.1 2.4-5.9 6-10.2z"/><path d="M9.2 14l2 2 3.6-4"/></svg></span>
+      <span><b>Einsatzplan</b><small>Reinigung</small></span>
+    </div>
+    <nav id="tabs" role="tablist" aria-label="Bereiche"></nav>
+    <p class="side-foot">Daten bleiben lokal in diesem Browser.</p>
+  </aside>
+  <div class="content"><main id="view"></main></div>
+</div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='einsatzplan.v1';
+var DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return Math.random().toString(36).slice(2,10)};
+var p2=function(n){return String(n).padStart(2,'0')};
+var iso=function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+var parse=function(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+var addDays=function(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+var monday=function(s){var d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+var dayNum=function(s){var a=s.split('-').map(Number);return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5)};
+var tmin=function(t){var a=t.split(':').map(Number);return a[0]*60+a[1]};
+var fmtD=function(s){var a=s.split('-');return a[2]+'.'+a[1]+'.'};
+var fmtH=function(m){return (Math.round(m/6)/10).toLocaleString('de-DE')};
+var formatZahl=function(n){return String(n).replace('.',',')};
+// Zahl aus einer Eingabe mit Dezimalkomma oder -punkt; ungültig = NaN.
+var parseZahl=function(s){return Number(String(s==null?'':s).trim().replace(',','.'))};
+var MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+var monatName=function(ym){return MONATE[Number(ym.slice(5,7))-1]+' '+ym.slice(0,4)};
+var dow=function(s){return (parse(s).getDay()+6)%7};
+function isoWeek(s){var d=parse(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));var w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
+
+// Ostersonntag als 'JJJJ-MM-TT' (Gaußsche Osterformel).
+function ostersonntag(jahr){
+  var a=jahr%19,b=Math.floor(jahr/100),c=jahr%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  return jahr+'-'+p2(Math.floor((h+l-7*m+114)/31))+'-'+p2((h+l-7*m+114)%31+1);
+}
+var feiertageCache={};
+function feiertage(y){
+  if(feiertageCache[y])return feiertageCache[y];
+  var ostern=ostersonntag(y),r={};
+  r[y+'-01-01']='Neujahr';r[y+'-01-06']='Heilige Drei Könige';r[addDays(ostern,-2)]='Karfreitag';r[addDays(ostern,1)]='Ostermontag';r[y+'-05-01']='Tag der Arbeit';
+  r[addDays(ostern,39)]='Christi Himmelfahrt';r[addDays(ostern,50)]='Pfingstmontag';r[addDays(ostern,60)]='Fronleichnam';
+  r[y+'-10-03']='Tag der Deutschen Einheit';r[y+'-11-01']='Allerheiligen';r[y+'-12-25']='1. Weihnachtstag';r[y+'-12-26']='2. Weihnachtstag';
+  return (feiertageCache[y]=r);
+}
+// Name des gesetzlichen Feiertags (Baden-Württemberg) für ein Datum 'JJJJ-MM-TT' oder null.
+function feiertagAm(date){return feiertage(Number(date.slice(0,4)))[date]||null}
+
+function tOk(t){return /^\d{2}:\d{2}$/.test(t||'')}
+function normHours(h){var out=[];for(var i=0;i<7;i++){var x=(h&&h[i])||{};out.push({start:tOk(x.start)?x.start:'',end:tOk(x.end)?x.end:''})}return out}
+var MONATSSTD_MAX=208,MONATSSTD_STANDARD=86.5;
+// Eine Zahl als Monatsstunden: auf 0,5 gerundet, auf 1 bis MONATSSTD_MAX begrenzt; ohne gültige Zahl der Standardwert.
+function normMonatsstunden(v){var n=Number(v);return n?Math.min(MONATSSTD_MAX,Math.max(1,Math.round(n*2)/2)):MONATSSTD_STANDARD}
+// Monatsstunden einer Person; alte Daten mit Wochenstunden (Feld hours) werden umgerechnet: × 13 ÷ 3.
+function normMonthHours(e){var m=Number(e.monthHours);if(!(m>0)&&Number(e.hours)>0)m=Number(e.hours)*13/3;return normMonatsstunden(m)}
+var monatsMinuten=function(e){return e.monthHours*60};
+var storageOk=true;
+function load(){
+  try{
+    var r=localStorage.getItem(KEY);
+    if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.employees)&&Array.isArray(o.sites)&&Array.isArray(o.shifts)){if(!Array.isArray(o.absences))o.absences=[];if(typeof o.auto!=='boolean')o.auto=true;if(!o.autoDone||typeof o.autoDone!=='object')o.autoDone={};o.sites.forEach(function(x){x.staff=Array.isArray(x.staff)?x.staff:[];x.subs=Array.isArray(x.subs)?x.subs:[];x.address=x.address||'';x.hours=normHours(x.hours);x.field=Array.isArray(x.field)?x.field:[];x.closures=Array.isArray(x.closures)?x.closures:[];x.known=Array.isArray(x.known)?x.known:[]});o.employees.forEach(function(e){e.role=e.role==='aussendienst'?'aussendienst':'reinigung';e.monthHours=normMonthHours(e);delete e.hours});return o}}
+  }catch(e){storageOk=false}
+  return {employees:[],sites:[],shifts:[],absences:[],auto:true,autoDone:{}};
+}
+var state=load();
+function typeBase(a){return a.type==='urlaub'?'Urlaub':'Krank'}
+function partsOf(a){return a.parts&&a.parts.length?a.parts:[{k:(a.auto||a.kind==='schliess')?'schliess':a.type,from:a.from,to:a.to,site:(a.auto||a.kind==='schliess')?(a.siteId||''):'',closure:a.auto?a.closureId:''}]}
+function kindLabel(p){var st=p.k==='schliess'&&p.site?siteById(p.site):null;return p.k==='urlaub'?'Urlaub':p.k==='krank'?'Krank':'Urlaub während Schließtage'+(st?': '+st.name:'')}
+function artLabel(a){var seen={},o=[];partsOf(a).forEach(function(p){var l=kindLabel(p);if(!seen[l]){seen[l]=1;o.push(l)}});return o.join(' + ')}
+function derivedClosures(a){
+  if(a.auto||a.kind==='schliess')return [];
+  var have={},out=[];
+  partsOf(a).forEach(function(p){if(p.k==='schliess'&&p.closure)have[p.site+'|'+p.closure]=1});
+  state.sites.forEach(function(st){
+    if(st.closeLeave===false||(st.staff||[]).indexOf(a.empId)<0)return;
+    (st.closures||[]).forEach(function(c){
+      if(c.to<a.from||c.from>a.to||have[st.id+'|'+c.id])return;
+      out.push({k:'schliess',from:c.from>a.from?c.from:a.from,to:c.to<a.to?c.to:a.to,site:st.id,closure:c.id});
+    });
+  });
+  return out.sort(function(x,y){return x.from<y.from?-1:x.from>y.from?1:0});
+}
+function artHtml(a){
+  var ps=partsOf(a),dv=derivedClosures(a),out;
+  if(ps.length===1)out='<div>'+absIconT(ps[0].k,true)+esc(kindLabel(ps[0]))+'</div>';
+  else out=ps.map(function(p){return '<div>'+absIconT(p.k,true)+esc(kindLabel(p))+' <small class="muted">'+fmtD(p.from)+'–'+fmtD(p.to)+'</small></div>'}).join('');
+  return out+dv.map(function(p){return '<div title="In diesem Zeitraum ist das Objekt geschlossen.">'+absIconT('schliess',true)+esc(kindLabel(p))+' <small class="muted">'+fmtD(p.from)+'–'+fmtD(p.to)+' (zusätzlich)</small></div>'}).join('');
+}
+function typeName(a){return artLabel(a)}
+function planMerge(list){
+  var byEmp={},out=[];
+  list.forEach(function(a){(byEmp[a.empId]=byEmp[a.empId]||[]).push(a)});
+  Object.keys(byEmp).forEach(function(eid){
+    var arr=byEmp[eid].slice().sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0}),cur=null;
+    arr.forEach(function(a){
+      if(cur&&a.from<=cur.to){cur.items.push(a);if(a.to>cur.to)cur.to=a.to}
+      else{if(cur&&cur.items.length>1)out.push(cur);cur={empId:eid,items:[a],from:a.from,to:a.to}}
+    });
+    if(cur&&cur.items.length>1)out.push(cur);
+  });
+  var len=function(a){return dayNum(a.to)-dayNum(a.from)};
+  out.forEach(function(c){c.winner=c.items.slice().sort(function(a,b){return len(b)-len(a)||(a.from<b.from?-1:a.from>b.from?1:0)})[0]});
+  return out;
+}
+function applyMerge(cls){
+  var n=0;
+  cls.forEach(function(c){var w=c.winner,pp=[];c.items.forEach(function(i){pp=pp.concat(partsOf(i))});pp.sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0});w.from=c.from;w.to=c.to;w.parts=pp;if(w.auto){delete w.auto;delete w.siteId;delete w.closureId;w.id=uid()}c.items.forEach(function(i){if(i!==w){var k=state.absences.indexOf(i);if(k>-1){state.absences.splice(k,1);n++}}})});
+  return n;
+}
+function clusterHtml(c){
+  var allp=[];c.items.forEach(function(i){allp=allp.concat(partsOf(i))});var kinds=[];allp.forEach(function(p){var l=kindLabel(p);if(kinds.indexOf(l)<0)kinds.push(l)});
+  var e=empById(c.empId),w=c.winner,diff=c.items.filter(function(i){return i.type!==w.type});
+  return '<li><strong>'+esc(e?e.name:'?')+'</strong>: '+c.items.map(function(i){return (i===w?'<b>':'')+typeName(i)+' '+fmtD(i.from)+'\u2013'+fmtD(i.to)+(i===w?'</b>':'')}).join(' + ')+' \u2192 <strong>'+typeBase(w)+' '+fmtD(c.from)+'\u2013'+fmtD(c.to)+'</strong> <small class="muted">('+esc(kinds.join(' + '))+')</small>'+(diff.length?'<br><span class="over">Achtung: '+diff.map(function(i){return typeName(i)+' '+fmtD(i.from)+'\u2013'+fmtD(i.to)}).join(', ')+' geht in '+typeBase(w)+' auf.</span>':'')+'</li>';
+}
+var pendingAbs=null;
+function absInsert(cand,isEdit){
+  if(isEdit){var ed=state.absences.find(function(x){return x.id===cand.id});if(ed){ed.empId=cand.empId;ed.type=cand.type;ed.from=cand.from;ed.to=cand.to;delete ed.parts;delete ed.auto;delete ed.closureId;delete ed.kind;if(cand.kind)ed.kind=cand.kind;if(ed.kind!=='schliess')delete ed.siteId}}
+  else state.absences.push(cand);
+}
+function absDecision(cand,isEdit){
+  var man=state.absences.filter(function(x){return x.empId===cand.empId&&x.id!==cand.id});
+  var cl=planMerge(man.concat([cand])).find(function(c){return c.items.indexOf(cand)>-1});
+  pendingAbs={cand:cand,isEdit:isEdit};
+  openModal('<h2>\u00dcberschneidung</h2><p>Der Eintrag \u00fcberschneidet sich mit vorhandenen Abwesenheiten derselben Person. Beim Zusammenlegen gewinnt der l\u00e4ngste Zeitraum, der Eintrag deckt dann alle betroffenen Tage ab.</p><ul class="plain small">'+(cl?clusterHtml(cl):'')+'</ul><div class="actions-row"><button class="btn primary" data-act="abs-merge">Zusammenlegen</button><button class="btn" data-act="abs-keep">Getrennt speichern</button><button class="btn" data-act="close">Abbrechen</button></div>');
+}
+function closedOn(siteId,date){var st=siteById(siteId);if(!st)return null;return (st.closures||[]).find(function(c){return c.from<=date&&date<=c.to})||null}
+function fmtFull(d){return fmtD(d)+d.slice(0,4)}
+function closureExpected(){
+  var out=[],cd=new Date();cd.setMonth(cd.getMonth()-6);var cut=iso(cd);
+  state.sites.forEach(function(st){
+    if(st.closeLeave===false)return;
+    (st.closures||[]).forEach(function(c){
+      if(c.to<cut)return;
+      (st.staff||[]).forEach(function(eid){
+        var e=state.employees.find(function(x){return x.id===eid});
+        if(e&&e.role!=='aussendienst')out.push({st:st,c:c,eid:eid,key:st.id+'|'+c.id+'|'+eid});
+      });
+    });
+  });
+  return out;
+}
+function absorbedKeys(){
+  var k={};
+  state.absences.forEach(function(a){if(a.auto)return;(a.parts||[]).forEach(function(p){if(p.k==='schliess'&&p.closure)k[p.site+'|'+p.closure+'|'+a.empId]=a})});
+  return k;
+}
+function syncPlan(){
+  var exp=closureExpected(),ab=absorbedKeys(),m={},have={},add=[],remove=[];
+  exp.forEach(function(x){m[x.key]=x});
+  state.absences.forEach(function(a){
+    if(!a.auto)return;
+    var k=a.siteId+'|'+a.closureId+'|'+a.empId,x=m[k];
+    if(x&&x.c.from===a.from&&x.c.to===a.to&&!ab[k])have[k]=1;else remove.push(a);
+  });
+  exp.forEach(function(x){if(!have[x.key]&&!ab[x.key])add.push(x)});
+  return {add:add,remove:remove};
+}
+function syncClosures(){
+  var p=syncPlan();
+  state.absences=state.absences.filter(function(a){return p.remove.indexOf(a)<0});
+  p.add.forEach(function(x){state.absences.push({id:'auto-'+x.st.id+'-'+x.c.id+'-'+x.eid,empId:x.eid,type:'urlaub',from:x.c.from,to:x.c.to,auto:true,siteId:x.st.id,closureId:x.c.id})});
+  return p;
+}
+function validPart(p,empId){
+  return closureExpected().some(function(x){return x.key===p.site+'|'+p.closure+'|'+empId&&x.c.from===p.from&&x.c.to===p.to});
+}
+function rebuildWithout(a,rm){
+  var keep=partsOf(a).filter(function(p){return !rm(p)});
+  var idx=state.absences.indexOf(a);if(idx>-1)state.absences.splice(idx,1);
+  var items=keep.map(function(p){var o={id:uid(),empId:a.empId,type:p.k==='krank'?'krank':'urlaub',from:p.from,to:p.to};if(p.k==='schliess')o.parts=[p];return o});
+  items.forEach(function(i){state.absences.push(i)});
+  applyMerge(planMerge(items));
+}
+function syncDialog(){
+  var pl=syncPlan(),ab=absorbedKeys(),exp=closureExpected(),merged=[],stale=[];
+  exp.forEach(function(x){if(ab[x.key])merged.push(x)});
+  state.absences.filter(function(a){return !a.auto&&a.parts}).forEach(function(a){a.parts.forEach(function(p){if(p.k==='schliess'&&!validPart(p,a.empId))stale.push({a:a,p:p})})});
+  var nm=function(id){var e=empById(id);return esc(e?e.name:'?')};
+  var li='';
+  if(pl.add.length)li+='<li><strong>'+pl.add.length+(pl.add.length===1?' Eintrag wird angelegt':' Einträge werden angelegt')+'</strong> (Urlaub während Schließtage): '+pl.add.map(function(x){return nm(x.eid)+' ('+esc(x.st.name)+', '+fmtD(x.c.from)+'–'+fmtD(x.c.to)+')'}).join('; ')+'.</li>';
+  if(pl.remove.length)li+='<li class="over">'+pl.remove.length+(pl.remove.length===1?' veralteter Eintrag wird entfernt':' veraltete Einträge werden entfernt')+': '+pl.remove.map(function(a){var st=siteById(a.siteId);return nm(a.empId)+' ('+esc(st?st.name:'Objekt gelöscht')+', '+fmtD(a.from)+'–'+fmtD(a.to)+')'}).join('; ')+'. Der Schließtag existiert nicht mehr, wurde geändert oder die Person ist dort nicht mehr fester Mitarbeiter.</li>';
+  if(merged.length)li+='<li>'+merged.length+' Schließtag'+(merged.length===1?'':'e')+' stecken in zusammengelegten Einträgen: '+merged.map(function(x){return nm(x.eid)+' ('+esc(x.st.name)+', '+fmtD(x.c.from)+'–'+fmtD(x.c.to)+')'}).join('; ')+'.</li>';
+  if(stale.length)li+='<li class="over">'+stale.length+(stale.length===1?' veralteter Bestandteil':' veraltete Bestandteile')+' in zusammengelegten Einträgen: '+stale.map(function(x){var st=siteById(x.p.site);return nm(x.a.empId)+' ('+esc(st?st.name:'Objekt gelöscht')+', '+fmtD(x.p.from)+'–'+fmtD(x.p.to)+')'}).join('; ')+'. Sie werden aus den Einträgen herausgenommen.</li>';
+  if(!li)li='<li>Alles abgeglichen: Die Abwesenheiten stimmen mit den Schließtagen der Objekte überein.</li>';
+  openModal('<h2>Abgleich mit den Objektdaten</h2><p class="small">Schließtage legen Abwesenheiten nicht von selbst an. Hier trägst du den Urlaub für die festen Mitarbeiter der Objekte ein oder stellst ihn wieder her, zum Beispiel nach einem versehentlichen Löschen. Berücksichtigt werden Schließtage der letzten 6 Monate und alle künftigen.</p><ul class="plain small">'+li+'</ul><label class="chk" style="margin-left:0"><input type="checkbox" id="unab"> Zusammengelegte Urlaubstage während Schließtage wieder herauslösen und getrennt neu anlegen</label><p class="muted small">Dabei werden zusammengelegte Einträge neu aus ihren übrigen Bestandteilen gebildet. Eigene Einträge bleiben erhalten.</p><div class="actions-row"><button class="btn primary" data-act="abs-sync-do">Abgleichen</button><button class="btn" data-act="close">Abbrechen</button></div>');
+}
+function closureBlock(s){
+  var cl=(s.closures||[]).slice().sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0});
+  return '<fieldset><legend>Schließtage</legend>'
+   +(cl.length?'<ul class="plain small">'+cl.map(function(c){return '<li>'+(c.from===c.to?fmtFull(c.from):fmtFull(c.from)+' bis '+fmtFull(c.to))+(c.note?' · '+esc(c.note):'')+' <button type="button" class="btn danger" style="padding:2px 8px;min-height:28px" data-act="del-closure" data-site="'+s.id+'" data-id="'+c.id+'">Entfernen</button></li>'}).join('')+'</ul>':'<p class="muted small" style="margin:0 0 6px">Keine Schließtage eingetragen.</p>')
+   +'<form class="inline" data-form="closure" data-id="'+s.id+'"><label>Von<input type="date" name="from" required></label><label>Bis (einschließlich)<input type="date" name="to" required></label><label>Grund (optional)<input name="note" maxlength="60" autocomplete="off"></label><button class="btn" type="submit">Schließtag hinzufügen</button></form>'
+   +'<label class="chk" style="margin-left:0"><input type="checkbox" data-f="site-closeleave" data-id="'+s.id+'"'+(s.closeLeave===false?'':' checked')+'> Feste Mitarbeiter nehmen an Schließtagen Urlaub (wird beim Abgleich in den Abwesenheiten eingetragen)</label></fieldset>';
+}
+function save(){
+  kenntCacheLeeren();
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOk=false}
+}
+try{localStorage.setItem(KEY+'.t','1');localStorage.removeItem(KEY+'.t')}catch(e){storageOk=false}
+
+var ui={tab:'plan',week:monday(iso(new Date()))};
+var empById=function(id){return state.employees.find(function(e){return e.id===id})};
+var siteById=function(id){return state.sites.find(function(s){return s.id===id})};
+var absOn=function(empId,d){return state.absences.find(function(a){return a.empId===empId&&a.from<=d&&a.to>=d})};
+var planLabel=function(a){return a.type==='urlaub'?(a.auto||a.kind==='schliess'?'im Urlaub während Schließtage':'im Urlaub'):(state.hideSick?'abwesend':'krank')};
+var planDetail=function(a){return planLabel(a)+' bis '+fmtD(a.to)};
+var empColor=function(id){var i=state.employees.findIndex(function(e){return e.id===id});return 'hsl('+((i*47+170)%360)+',52%,46%)'};
+
+/* ---------- Analyse ---------- */
+function analyze(ws){
+  var we=addDays(ws,6),from=addDays(ws,-1),to=addDays(ws,7);
+  var pre=weekHours(ws),months=[ws.slice(0,7)];if(we.slice(0,7)!==months[0])months.push(we.slice(0,7));var issues=[],bad=new Set(),hours={},seen={},over=new Set(),gruende={},curEmp=null;
+  var abs=function(s){var b=dayNum(s.date)*1440;return {st:b+tmin(s.start),en:b+tmin(s.end)}};
+  var inWeek=function(s){return s.date>=ws&&s.date<=we};
+  var lbl=function(d){return DAYS[dow(d)]+' '+fmtD(d)};
+  var markiere=function(empId,grund){over.add(empId);var g=gruende[empId]=gruende[empId]||[];if(g.indexOf(grund)<0)g.push(grund)};
+  var push=function(key,level,text,ids,dlg){if(seen[key])return;seen[key]=1;issues.push({level:level,text:text,dlg:dlg,ids:ids,emp:curEmp});if(level==='bad')ids.forEach(function(i){bad.add(i)})};
+  state.employees.forEach(function(emp){
+    curEmp=emp.id;var list=state.shifts.filter(function(s){return s.empId===emp.id&&s.date>=from&&s.date<=to&&!covered(s)}).sort(function(a,b){return abs(a).st-abs(b).st});
+    var total=0,perDay={};
+    list.forEach(function(s){if(inWeek(s)){total+=tmin(s.end)-tmin(s.start);perDay[s.date]=(perDay[s.date]||0)+tmin(s.end)-tmin(s.start)}});
+    hours[emp.id]=total;
+    for(var i=0;i<list.length;i++){
+      for(var j=i+1;j<list.length;j++){
+        if(abs(list[j]).st<abs(list[i]).en){if(inWeek(list[i])||inWeek(list[j]))markiere(emp.id,'Überschneidung');
+          if(inWeek(list[i])||inWeek(list[j]))push('o'+list[i].id+list[j].id,'bad',emp.name+': Überschneidung am '+lbl(list[j].date)+' ('+list[i].start+'–'+list[i].end+' und '+list[j].start+'–'+list[j].end+')',[list[i].id,list[j].id]);
+        }
+      }
+      var n=list[i+1];
+      if(n&&n.date!==list[i].date){
+        var gap=abs(n).st-abs(list[i]).en;
+        if(gap>=0&&gap<660&&(inWeek(list[i])||inWeek(n)))push('r'+list[i].id+n.id,'bad',emp.name+': nur '+fmtH(gap)+' h Ruhezeit zwischen '+lbl(list[i].date)+' und '+lbl(n.date)+' (mind. 11 h)',[list[i].id,n.id]);
+      }
+    }
+    Object.keys(perDay).forEach(function(d){
+      if(perDay[d]>600)push('d'+emp.id+d,'bad',emp.name+': '+fmtH(perDay[d])+' h am '+lbl(d)+' (mehr als 10 h)',list.filter(function(s){return s.date===d}).map(function(s){return s.id}));
+    });
+    list.forEach(function(s){if(inWeek(s)){var ab=absOn(emp.id,s.date);if(ab){var st=siteById(s.siteId),vs=isCleaner(emp)?substitutes(s.siteId,[s.date],s.start,s.end,emp.id,pre).map(subLabel):[];push('a'+s.id,'bad',emp.name+': Einsatz am '+lbl(s.date)+(st?' ('+st.name+')':'')+' trotz Abwesenheit ('+planDetail(ab)+')'+(vs.length?'. Vertreter verfügbar: '+vs.join(', '):''),[s.id],emp.name+': Einsatz am '+lbl(s.date)+(st?' ('+st.name+')':'')+' trotz Abwesenheit ('+planDetail(ab)+')')}}});
+    if(total>48*60){markiere(emp.id,'über 48 h in der Woche');push('w'+emp.id,'bad',emp.name+': '+fmtH(total)+' h in der Woche (mehr als 48 h)',[])}
+    months.forEach(function(ym){var pm=geplanteMinutenImMonat(emp.id,ym);if(pm>monatsMinuten(emp)){markiere(emp.id,'überbucht im '+monatName(ym));push('m'+emp.id+ym,'bad',emp.name+': überbucht im '+monatName(ym)+', '+fmtH(pm)+' h geplant bei '+formatZahl(emp.monthHours)+' h Monatsstunden',[])}});
+  });
+  state.shifts.forEach(function(s){if(!inWeek(s))return;var c=closedOn(s.siteId,s.date);if(!c)return;var st=siteById(s.siteId);curEmp=s.empId||null;push('c'+s.id,'bad','Einsatz am Schließtag: '+(st?st.name:'?')+', '+lbl(s.date)+(c.note?' ('+c.note+')':''),[s.id])});
+  return {issues:issues,bad:bad,over:over,gruende:gruende,hours:hours};
+}
+
+/* ---------- Views ---------- */
+function banner(){return storageOk?'':'<div class="banner" role="alert">Speichern im Browser ist hier nicht verfügbar. Änderungen gehen beim Schließen verloren. Sichere deine Daten unter „Daten“.</div>'}
+
+function emptyState(){
+  var miss=[];if(!cleaners().length)miss.push('Reinigungskräfte');if(!state.sites.length)miss.push('Objekte');
+  return '<div class="panel empty"><h2>Noch nichts zu planen</h2><p>Lege zuerst '+miss.join(' und ')+' an. Oder lade Beispieldaten, um die Planung auszuprobieren.</p><div class="actions"><button class="btn primary" data-act="tab" data-tab="emp">Mitarbeitende anlegen</button><button class="btn" data-act="tab" data-tab="site">Objekte anlegen</button><button class="btn" data-act="sample-merge">Beispieldaten laden</button></div></div>';
+}
+
+function chip(s,A,idx){
+  var e=s.empId?empById(s.empId):null;
+  var cls='chip'+(!e?' open':'')+(idx?' ovl':'')+(A.bad.has(s.id)||(s.empId&&A.over.has(s.empId))?' bad':'');
+  var par=s.forId?state.shifts.find(function(x){return x.id===s.forId}):null,pe=par?empById(par.empId):null;
+  var kids=state.shifts.filter(function(x){return x.forId===s.id}).map(function(k){return empById(k.empId)}).filter(Boolean);
+  return '<button class="'+cls+'" style="--c:'+(e?empColor(e.id):'var(--warn)')+(idx?';--i:'+idx:'')+'" data-act="edit" data-id="'+s.id+'"><span class="t">'+s.start+'–'+s.end+'</span>'
+    +(s.forId?'<small class="vt">Vertretung für '+esc(pe?pe.name:'?')+'</small>':'')
+    +(kids.length?'<small class="vt">vertreten durch '+kids.map(function(k){return esc(k.name)}).join(', ')+'</small>':'')
+    +(e?(absOn(e.id,s.date)?absIcon(absOn(e.id,s.date)):'')+esc(e.name)+(isCleaner(e)?'':' <small>(Außendienst)</small>'):'Offen')+'</button>';
+}
+function cellChips(list,A){
+  var ids={},kids={},out='';
+  list.forEach(function(s){ids[s.id]=1});
+  list.forEach(function(s){if(s.forId&&ids[s.forId])(kids[s.forId]=kids[s.forId]||[]).push(s)});
+  list.filter(function(s){return !(s.forId&&ids[s.forId])}).forEach(function(p){
+    var ks=kids[p.id]||[];
+    out+=ks.length?'<div class="stack" style="--n:'+ks.length+'">'+chip(p,A)+ks.map(function(k,i){return chip(k,A,i+1)}).join('')+'</div>':chip(p,A);
+  });
+  return out;
+}
+function shiftTip(id){
+  var s=state.shifts.find(function(x){return x.id===id});if(!s)return '';
+  var e=s.empId?empById(s.empId):null,st=siteById(s.siteId),A=analyze(monday(s.date)),rows=[];
+  var role=e?(isCleaner(e)?(e.springer?'Reinigungskraft, Springer':'Reinigungskraft'):'Außendienst'):'';
+  var par=s.forId?state.shifts.find(function(x){return x.id===s.forId}):null,pe=par?empById(par.empId):null;
+  var kids=state.shifts.filter(function(x){return x.forId===s.id}).map(function(k){return empById(k.empId)}).filter(Boolean);
+  rows.push(['Person',e?esc(e.name)+(role?' <span class="muted">('+role+')</span>':''):'Offener Einsatz']);
+  rows.push(['Objekt',esc(st?st.name:'?')+(st&&st.address?'<br><span class="muted">'+esc(st.address)+'</span>':'')]);
+  rows.push(['Zeit',DAYS[dow(s.date)]+' '+fmtD(s.date)+', '+s.start+'–'+s.end+' ('+fmtH(tmin(s.end)-tmin(s.start))+' h)']);
+  if(par)rows.push(['Vertretung','für '+esc(pe?pe.name:'?')]);
+  if(kids.length)rows.push(['Vertreten durch',kids.map(function(k){return esc(k.name)}).join(', ')]);
+  if(e){
+    var ab=absOn(e.id,s.date);if(ab)rows.push(['Abwesenheit',absIcon(ab)+esc(planDetail(ab))]);
+    rows.push(['Monat',monatName(s.date.slice(0,7))+': '+fmtH(geplanteMinutenImMonat(e.id,s.date.slice(0,7)))+' / '+formatZahl(e.monthHours)+' h']);
+  }
+  var iss=A.issues.filter(function(i){return i.ids&&i.ids.indexOf(s.id)>-1});
+  if(e&&!iss.length&&A.over.has(e.id))iss=A.issues.filter(function(i){return i.emp===e.id});
+  iss.forEach(function(i){rows.push(['Konflikt','<span class="tbad">'+esc(i.text)+'</span>'])});
+  return '<dl>'+rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl>';
+}
+function tipMove(ev){
+  var t=$('#tip');if(!t||t.hidden)return;
+  var x=ev.clientX+14,y=ev.clientY+14,w=t.offsetWidth||0,hh=t.offsetHeight||0,W=window.innerWidth||1000,H=window.innerHeight||800;
+  if(x+w>W-8)x=ev.clientX-w-14;if(y+hh>H-8)y=ev.clientY-hh-14;
+  t.style.left=Math.max(4,x)+'px';t.style.top=Math.max(4,y)+'px';
+}
+function tipHide(){var t=$('#tip');if(t)t.hidden=true}
+
+function werktageImMonat(ym){var y=Number(ym.slice(0,4)),mo=Number(ym.slice(5,7)),n=0;for(var d=new Date(y,mo-1,1);d.getMonth()===mo-1;d.setDate(d.getDate()+1))if(d.getDay()>0&&d.getDay()<6)n++;return n}
+function tagessatz(e,date){return monatsMinuten(e)/werktageImMonat(date.slice(0,7))}
+function loadPanel(persons,ws){
+  var today=iso(new Date()),we=addDays(ws,6),view=ui.loadView||'week';
+  var ld=ui.loadDay;if(!ld||ld<ws||ld>we)ld=(today>=ws&&today<=we)?today:ws;
+  var from,to,label;
+  if(view==='day'){from=to=ld;label=DAYS[dow(ld)]+' '+fmtD(ld)+ld.slice(0,4)}
+  else if(view==='month'){var mo=parse(addDays(ws,3));from=iso(new Date(mo.getFullYear(),mo.getMonth(),1));to=iso(new Date(mo.getFullYear(),mo.getMonth()+1,0));label=mo.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}
+  else{from=ws;to=we;label='KW '+isoWeek(ws)+' · '+fmtD(from)+'–'+fmtD(to)+to.slice(0,4)}
+  var days=[];for(var d=from;d<=to;d=addDays(d,1))days.push(d);
+  var opt=function(v,t){return '<option value="'+v+'"'+(view===v?' selected':'')+'>'+t+'</option>'};
+  var head='<div class="loadhead"><h2>Auslastung</h2><label class="inl">Zeitraum<select data-f="load-view" aria-label="Zeitraum der Auslastung">'+opt('day','Tag')+opt('week','Woche')+opt('month','Monat')+'</select></label>'
+    +(view==='day'?'<label class="inl">Tag<select data-f="load-day" aria-label="Tag">'+[0,1,2,3,4,5,6].map(function(i){var x=addDays(ws,i);return '<option value="'+x+'"'+(x===ld?' selected':'')+'>'+DAYS[i]+' '+fmtD(x)+'</option>'}).join('')+'</select></label>':'')
+    +'<span class="muted small">'+esc(label)+'</span></div>';
+  var note=(view==='day'?'Soll pro Tag: ein Tagessatz (Monatsstunden ÷ Werktage Mo–Fr des Monats) an Werktagen, am Wochenende 0.':view==='month'?'Soll im Monat: Monatsstunden.':'Soll pro Woche: Summe der Tagessätze der Werktage (Tagessatz = Monatsstunden ÷ Werktage Mo–Fr des jeweiligen Monats).')+' Urlaubs-, Krankheits- und Schließtage sowie Feiertage (Baden-Württemberg) an Werktagen senken das Soll um je einen Tagessatz.';
+  var rows=persons.map(function(e){
+    var m=geplanteMinuten(from,to,e.id)[e.id]||0;
+    var base=0,red=0,feiertagTage=0;
+    days.forEach(function(x){if(dow(x)>4)return;var ts=tagessatz(e,x),ab=absOn(e.id,x),fe=feiertagAm(x);base+=ts;if(ab||fe)red+=ts;if(fe&&!ab)feiertagTage++});
+    var soll=base-red;
+    var ac={urlaub:0,krank:0};days.forEach(function(x){var a=absOn(e.id,x);if(a)ac[a.type]++});
+    var abwesendTage=ac.urlaub+ac.krank,hatTage=abwesendTage+feiertagTage>0,tag=[ac.urlaub?absIconT('urlaub')+'Urlaub '+ac.urlaub+' Tg.':'',ac.krank?absIconT('krank')+(state.hideSick?'abwesend ':'krank ')+ac.krank+' Tg.':'',feiertagTage?'Feiertage '+feiertagTage+' Tg.':''].filter(Boolean).join(', ')+(red>0?' · Soll −'+fmtH(red)+' h':'');
+    var pct=Math.min(100,m/Math.max(soll,1)*100),cls=((view==='week'&&m>48*60)||(view==='day'&&m>600))?'max':(m>soll?'over':'');
+    return '<div class="load"><span>'+esc(e.name)+(hatTage?' <small class="muted">('+tag+')</small>':'')+'</span><div class="bar '+cls+'" role="img" aria-label="'+fmtH(m)+' von '+fmtH(soll)+' Stunden"><i style="width:'+pct+'%"></i></div><span class="num">'+fmtH(m)+' / '+fmtH(soll)+' h</span></div>';
+  }).join('');
+  return head+(note?'<p class="muted small" style="margin:0 0 8px">'+note+'</p>':'')+(rows||'<p class="muted small">Keine Personen ausgewählt.</p>');
+}
+function viewPlan(scope){
+  if(!state.sites.length||!cleaners().length)return banner()+emptyState();
+  var ws=ui.week,days=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)}),A=analyze(ws),today=iso(new Date()),feiertagNamen=days.map(function(d){return feiertagAm(d)}),tagKlassen=function(i){return (days[i]===today?'today':'')+(feiertagNamen[i]?' feiertag':'')};
+  var Ai=scope?A.issues.filter(function(i){return i.emp&&scope.ids.indexOf(i.emp)>-1}):A.issues.filter(function(i){var e=i.emp&&empById(i.emp);return !e||isCleaner(e)});
+  var head=days.map(function(d,i){return '<th scope="col" class="'+tagKlassen(i)+'">'+DAYS[i]+' '+fmtD(d)+(feiertagNamen[i]?' <span class="feiertag-name">'+esc(feiertagNamen[i])+'</span>':'')+'</th>'}).join('');
+  var rows=state.sites.map(function(site){
+    return '<tr><th scope="row" class="site">'+esc(site.name)+(site.address?'<small class="addr">'+esc(site.address)+'</small>':'')+((site.field||[]).map(empById).filter(Boolean).length?'<small class="addr">Außendienst: '+(site.field||[]).map(empById).filter(Boolean).map(function(e){return esc(e.name)}).join(', ')+'</small>':'')+'</th>'+days.map(function(d,i){
+      var list=state.shifts.filter(function(s){return s.siteId===site.id&&s.date===d&&(scope?scope.ids.indexOf(s.empId)>-1:(!s.empId||!empById(s.empId)||isCleaner(empById(s.empId))))}).sort(function(a,b){return tmin(a.start)-tmin(b.start)});
+      var cl=closedOn(site.id,d);return '<td class="'+tagKlassen(i)+(cl?' closed':'')+'">'+(cl?'<div class="cl">Geschlossen'+(cl.note?'<small>'+esc(cl.note)+'</small>':'')+'</div>':'')+cellChips(list,A)+'<button class="add" data-act="add" data-site="'+site.id+'" data-date="'+d+'"'+(scope?' data-pre="'+(scope.ids.length===1?scope.ids[0]:'-')+'"':'')+' aria-label="Einsatz hinzufügen: '+esc(site.name)+', '+DAYS[i]+' '+fmtD(d)+'">+</button></td>';
+    }).join('')+'</tr>';
+  }).join('');
+  var absRow='';
+  if(state.absences.some(function(a){return a.from<=addDays(ws,6)&&a.to>=ws&&(!scope||scope.all.indexOf(a.empId)>-1)})){
+    absRow='<tr><th scope="row" class="site">Abwesend</th>'+days.map(function(d,i){
+      var l=state.absences.filter(function(a){return a.from<=d&&a.to>=d&&empById(a.empId)&&(!scope||scope.all.indexOf(a.empId)>-1)}).map(function(a){return '<span class="abs">'+absIcon(a)+esc(empById(a.empId).name)+' <small>'+planDetail(a)+'</small></span>'}).join('');
+      return '<td class="'+tagKlassen(i)+'">'+l+'</td>';
+    }).join('')+'</tr>';
+  }
+  var open=state.shifts.filter(function(s){return !s.empId&&s.date>=ws&&s.date<=addDays(ws,6)}).length;
+  var iss=Ai.map(function(i){return '<li class="'+i.level+'">'+esc(i.text)+'</li>'}).join('');
+  var openList=scope?[]:state.shifts.filter(function(s){return !s.empId&&s.date>=ws&&s.date<=addDays(ws,6)}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:tmin(a.start)-tmin(b.start)});
+  openList.slice(0,8).forEach(function(s){var st=siteById(s.siteId),vs=substitutes(s.siteId,[s.date],s.start,s.end,'',A.hours).map(subLabel).map(esc);iss+='<li class="warn">Offener Einsatz: '+esc(st?st.name:'?')+', '+DAYS[dow(s.date)]+' '+fmtD(s.date)+', '+s.start+'\u2013'+s.end+(vs.length?'. Vertreter verf\u00fcgbar: '+vs.join(', '):'. Kein Vertreter verf\u00fcgbar')+'</li>'});
+  if(openList.length>8)iss+='<li class="warn">\u2026 und '+(openList.length-8)+' weitere offene Einsätze</li>';
+  var nBad=Ai.filter(function(i){return i.level==='bad'}).length,nOth=Ai.length-nBad,chips=[];
+  if(nBad)chips.push(['bad',nBad+(nBad===1?' Konflikt':' Konflikte')]);
+  if(nOth)chips.push(['warn',nOth+(nOth===1?' Hinweis':' Hinweise')]);
+  if(openList.length)chips.push(['warn',openList.length+(openList.length===1?' offener Einsatz':' offene Einsätze')]);
+  var lvl=nBad?'bad':chips.length?'warn':'ok';
+  var nAll=Ai.length+openList.length,aOpen=ui.alertOpen===undefined?nAll<=3:ui.alertOpen;
+  var alertBox=iss?'<details class="alertbox compact '+lvl+'" data-alert data-ro="'+(aOpen?'1':'0')+'"'+(aOpen?' open':'')+'><summary><span class="atitle">Konfliktübersicht</span>'+chips.map(function(c){return '<span class="achip '+c[0]+'">'+c[1]+'</span>'}).join('')+'</summary><ul class="issues">'+iss+'</ul></details>':'<section class="alertbox compact ok" role="status"><span class="atitle">Keine Konflikte in dieser Woche</span></section>';
+  var load=loadPanel(scope?state.employees.filter(function(e){return scope.ids.indexOf(e.id)>-1}):cleaners(),ws);
+  return (scope?'':banner())+'<div class="toolbar"><button class="btn" data-act="wk" data-n="-7" aria-label="Vorige Woche">‹</button><span class="week">KW '+isoWeek(ws)+' · '+fmtD(ws)+'–'+fmtD(addDays(ws,6))+addDays(ws,6).slice(0,4)+'</span><button class="btn" data-act="wk" data-n="7" aria-label="Nächste Woche">›</button><button class="btn" data-act="today">Heute</button>'+(scope?'':'<span class="spacer"></span><button class="btn" data-act="genweek" title="Ergänzt Einsätze aus den Objektdaten, ohne vorhandene zu ändern">Fehlende Einsätze ergänzen</button><button class="btn" data-act="copyweek">Woche in die nächste kopieren</button><label class="chk"><input type="checkbox" data-f="auto"'+(state.auto?' checked':'')+'> Neue Wochen automatisch befüllen</label>')+'</div>'
+   +alertBox+'<div class="gridwrap"><table><thead><tr><th scope="col">Objekt</th>'+head+'</tr></thead><tbody>'+rows+absRow+'</tbody></table></div>'
+   +'<div class="cols"><section class="panel">'+load+'</section></div>';
+}
+
+/* ---------- Team: Tabelle und Dialog ---------- */
+ui.ovTeam={q:'',fn:'',show:''};
+var teamMonat=function(){return addDays(ui.week,3).slice(0,7)};
+// Objekte je Person: feste Mitarbeiter, Vertreter, zuständiger Außendienst.
+function teamIndex(){
+  var o={stamm:{},vert:{},zust:{}},add=function(m,i,s){(m[i]=m[i]||[]).push(s)};
+  state.sites.forEach(function(s){
+    (s.staff||[]).forEach(function(i){add(o.stamm,i,s)});
+    (s.subs||[]).forEach(function(i){add(o.vert,i,s)});
+    (s.field||[]).forEach(function(i){add(o.zust,i,s)});
+  });
+  return o;
+}
+// Objekte als fester Mitarbeiter, als Vertreter und als zuständiger Außendienst einer Person als {st,vt,zu}.
+function teamObjekteVon(ix,e){return {st:ix.stamm[e.id]||[],vt:ix.vert[e.id]||[],zu:ix.zust[e.id]||[]}}
+// min(e): im angezeigten Monat geplante Minuten, je Person einmal berechnet.
+function teamKontext(){
+  var ym=teamMonat(),memo={};
+  return {ix:teamIndex(),min:function(e){return e.id in memo?memo[e.id]:(memo[e.id]=geplanteMinutenImMonat(e.id,ym))}};
+}
+function teamListe(cx){
+  var T=ui.ovTeam,q=T.q.trim().toLowerCase();
+  return state.employees.filter(function(e){
+    var cl=isCleaner(e),o=teamObjekteVon(cx.ix,e),st=o.st,vt=o.vt,zu=o.zu;
+    if(T.fn==='rk'&&!cl)return false;
+    if(T.fn==='spr'&&!e.springer)return false;
+    if(T.fn==='ad'&&cl)return false;
+    if(T.show==='nostamm'&&(!cl||st.length))return false;
+    if(T.show==='nobj'&&(st.length||vt.length||zu.length))return false;
+    if(T.show==='over'&&!(cx.min(e)>monatsMinuten(e)))return false;
+    if(q&&(e.name+' '+st.concat(vt,zu).map(function(s){return s.name}).join(' ')).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }).sort(ovBy);
+}
+function teamBar(){
+  var T=ui.ovTeam;
+  return '<div class="toolbar ov-bar"><label class="ov-s">Suche<input type="search" data-f="ov-team-q" value="'+esc(T.q)+'" placeholder="Name oder Objekt" autocomplete="off"></label>'
+    +'<label>Funktion<select data-f="ov-team-fn">'+ovOpt('',T.fn,'Alle')+ovOpt('rk',T.fn,'Reinigungskräfte')+ovOpt('spr',T.fn,'Springer')+ovOpt('ad',T.fn,'Außendienst')+'</select></label>'
+    +'<label>Anzeigen<select data-f="ov-team-show">'+ovOpt('',T.show,'Alle Personen')+ovOpt('nostamm',T.show,'ohne Objekt als fester Mitarbeiter')+ovOpt('nobj',T.show,'ohne jedes Objekt')+ovOpt('over',T.show,'überbucht')+'</select></label></div>';
+}
+function teamGeplant(e,cx){
+  var m=cx.min(e),over=m>monatsMinuten(e);
+  return '<span class="num'+(over?' over':'')+'">'+fmtH(m)+' / '+formatZahl(e.monthHours)+' h'+(over?' (überbucht)':'')+'</span>';
+}
+function teamObjekte(list,warn){
+  if(!list.length)return warn?ovTag('keins','s'):'<span class="muted">–</span>';
+  var n=list.slice().sort(ovBy).map(function(s){return s.name}),zeig=n.slice(0,3);
+  return '<span class="team-cnt">'+list.length+'</span> '+zeig.map(esc).join(', ')+(n.length>zeig.length?' <span class="muted">+'+(n.length-zeig.length)+'</span>':'');
+}
+function teamErgebnis(){
+  var cx=teamKontext(),l=teamListe(cx);
+  if(!l.length)return '<p class="muted">Keine Personen gefunden.</p>';
+  return ovCount(l.length,state.employees.length,state.employees.length===1?'Person':'Personen')
+    +'<div class="gridwrap"><table class="ov-t team-t"><thead><tr><th scope="col">Name</th><th scope="col">Funktion</th><th scope="col">Monatsstunden</th><th scope="col">Geplant im '+esc(monatName(teamMonat()))+'</th><th scope="col">Fester Mitarbeiter in</th><th scope="col">Vertreter in</th><th scope="col">Springer</th></tr></thead><tbody>'
+    +l.map(function(e){
+      var cl=isCleaner(e),o=teamObjekteVon(cx.ix,e),st=o.st,vt=o.vt,zu=o.zu;
+      return '<tr data-act="team-open" data-id="'+e.id+'"><td data-l="Name"><button type="button" class="ov-link" data-act="team-open" data-id="'+e.id+'">'+esc(e.name)+'</button></td>'
+        +'<td data-l="Funktion">'+(cl?'Reinigung':'Außendienst')+'</td>'
+        +'<td class="num" data-l="Monatsstunden">'+formatZahl(e.monthHours)+' h</td>'
+        +'<td data-l="Geplant">'+teamGeplant(e,cx)+'</td>'
+        +'<td data-l="Fester Mitarbeiter in">'+(cl?teamObjekte(st,!e.springer):zu.length?'<span class="muted">zuständig:</span> '+teamObjekte(zu):'<span class="muted">–</span>')+'</td>'
+        +'<td data-l="Vertreter">'+(cl?teamObjekte(vt):'<span class="muted">–</span>')+'</td>'
+        +'<td data-l="Springer">'+(e.springer?ovTag('Springer','u'):'<span class="muted">–</span>')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+function teamPickHtml(id){
+  var e=empById(id);if(!e)return '';
+  var ad=!isCleaner(e);
+  var cands=state.sites.slice().sort(ovBy).filter(function(s){
+    return ad?(s.field||[]).indexOf(e.id)<0:((s.staff||[]).indexOf(e.id)<0&&(s.subs||[]).indexOf(e.id)<0);
+  }).map(function(s){
+    var warn=ad?'':(ovHas(s.staff)?'':ovTag('ohne feste Mitarbeiter','s')+' ')+(ovHas(s.subs)?'':ovTag('ohne Vertreter','s'));
+    return ovPickItem(s.name+' '+(s.address||''),'<span class="ov-pn">'+esc(s.name)+(s.address?'<small class="addr">'+esc(s.address)+'</small>':'')+'</span>'+warn,s.id,e.id,ad?[['field','+ Zuständig']]:[['staff','+ Fester Mitarbeiter'],['subs','+ Vertreter']]);
+  });
+  return ovPickList(cands);
+}
+function teamChips(e,list,rolle,cls){
+  return list.slice().sort(ovBy).map(function(s){return ovChip(s.name,ovRoleAttr(s.id,e.id,rolle,false),cls)}).join('')||'<span class="muted small">Keine.</span>';
+}
+function teamDlgHtml(id){
+  var e=empById(id);if(!e)return null;
+  var cl=isCleaner(e),cx=teamKontext(),o=teamObjekteVon(cx.ix,e),st=o.st,vt=o.vt,zu=o.zu;
+  return '<div data-ovdlg="emp"><div class="ov-dh"><h2>Person bearbeiten</h2><button class="btn" data-act="close">Schließen</button></div>'
+    +'<div class="site-card"><div class="site-head"><label>Name<input data-f="emp-name" data-id="'+e.id+'" value="'+esc(e.name)+'" maxlength="40"></label>'
+    +'<label>Funktion<select data-f="emp-role" data-id="'+e.id+'"><option value="reinigung"'+(cl?' selected':'')+'>Reinigungskraft</option><option value="aussendienst"'+(cl?'':' selected')+'>Außendienst</option></select></label>'
+    +'<label>Monatsstunden laut Vertrag<input type="text" inputmode="decimal" autocomplete="off" value="'+formatZahl(e.monthHours)+'" data-f="emp-monatsstunden" data-id="'+e.id+'"></label>'
+    +(cl?'<label class="chk" style="align-self:end;margin:0 0 10px"><input type="checkbox" data-f="emp-springer" data-id="'+e.id+'"'+(e.springer?' checked':'')+'> Springer</label>':'')+'</div>'
+    +'<p class="small" style="margin:0">Geplant im '+esc(monatName(teamMonat()))+': '+teamGeplant(e,cx)+'</p>'
+    +(cl?'<fieldset><legend>Fester Mitarbeiter in ('+st.length+')</legend><div class="ov-tags">'+teamChips(e,st,'staff','u')+'</div></fieldset>'
+      +'<fieldset><legend>Vertreter in ('+vt.length+')</legend><div class="ov-tags">'+teamChips(e,vt,'subs')+'</div></fieldset>'
+      :'<fieldset><legend>Zuständig für ('+zu.length+')</legend><div class="ov-tags">'+teamChips(e,zu,'field','u')+'</div></fieldset>')
+    +ovPicker('Objekt hinzufügen','emp',e.id,teamPickHtml(e.id),'Objekt oder Adresse suchen')
+    +kenntObjekteHtml(e)
+    +'<div class="actions-row"><button class="btn danger" data-act="del-emp" data-id="'+e.id+'">Löschen</button></div></div></div>';
+}
+function viewEmp(){
+  return banner()+'<section class="panel"><h2>Mitarbeitende ('+state.employees.length+')</h2><p class="muted small">Es reicht ein Kürzel oder Vorname. Mehr Daten werden bewusst nicht erfasst. Reinigungskräfte werden im Einsatzplan eingeplant. Springer werden in „Wer kann?“ markiert; vorn steht, wer üblicherweise zu dieser Zeit arbeitet. Außendienstmitarbeiter ordnest du im Reiter „Objekte“ zu und planst ihre Einsätze im Reiter „Springer & Außendienst“. Im Wochenplan erscheinen sie nicht. Klicke auf eine Zeile, um eine Person zu bearbeiten und ihre Objekte zuzuordnen.</p><form class="inline" data-form="emp"><label>Funktion<select name="role"><option value="reinigung">Reinigungskraft</option><option value="aussendienst">Außendienstmitarbeiter</option></select></label><label>Name oder Kürzel<input name="name" required maxlength="40" autocomplete="off"></label><label>Monatsstunden<input name="monthHours" type="text" inputmode="decimal" autocomplete="off" value="'+formatZahl(MONATSSTD_STANDARD)+'" required></label><label class="chk" style="margin-left:0"><input type="checkbox" name="springer"> Springer</label><button class="btn primary" type="submit">Hinzufügen</button></form>'+teamBar()+'<div id="ovRes">'+teamErgebnis()+'</div></section>';
+}
+
+/* ---------- Objekte: Übersicht und Dialog ---------- */
+ui.ovSite={q:'',show:''};ui.ovPick='';ui.ovDlg=null;
+var ovBy=function(a,b){return a.name.localeCompare(b.name,'de',{numeric:true})};
+function ovOpt(v,cur,t){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(t)+'</option>'}
+function ovTag(t,c){return '<span class="ov-tag'+(c?' '+c:'')+'">'+esc(t)+'</span>'}
+function ovCount(n,all,what){return '<p class="muted small ov-count">'+n+(n!==all?' von '+all:'')+' '+what+'</p>'}
+function ovHas(ids){return (ids||[]).some(function(i){return !!empById(i)})}
+function ovNames(ids,max){
+  var n=(ids||[]).map(function(i){var e=empById(i);return e?e.name:''}).filter(Boolean).sort(function(a,b){return a.localeCompare(b,'de')}),sh=max&&n.length>max?n.slice(0,max):n;
+  return sh.map(esc).join(', ')+(n.length>sh.length?' <span class="muted">+'+(n.length-sh.length)+'</span>':'');
+}
+/* Chip mit × zum Entfernen; rm ist der fertige Attribut-Text der ×-Schaltfläche (data-act …) */
+function ovChip(label,rm,cls){
+  return '<span class="ov-chip'+(cls?' '+cls:'')+'"><span>'+esc(label)+'</span><button type="button" '+rm+' aria-label="'+esc(label)+' entfernen">\u00d7</button></span>';
+}
+/* Attribut-Text einer Rollen-Schaltfläche (Chip-× oder „+ …“): trägt die Person im Objekt in die Rolle ein (an) oder entfernt sie */
+function ovRoleAttr(sid,eid,rolle,an){return 'data-act="ov-role" data-site="'+sid+'" data-emp="'+eid+'" data-role="'+rolle+'" data-on="'+(an?1:0)+'"'}
+/* Attribut-Text der Schaltfläche für Objektkenntnis von Hand: trägt die Person ein (an) oder entfernt sie */
+function ovKenntAttr(sid,eid,an){return 'data-act="ov-kennt" data-site="'+sid+'" data-emp="'+eid+'" data-on="'+(an?1:0)+'"'}
+/* Eintrag der Trefferliste: key = Suchtext, kopf = HTML links, rollen = [[Rolle, Beschriftung], …] als Schaltflächen; kennt = zusätzlich „+ Kennt das Objekt“ */
+function ovPickItem(key,kopf,sid,eid,rollen,kennt){
+  var knoepfe=rollen.map(function(r){return '<button type="button" class="btn" '+ovRoleAttr(sid,eid,r[0],true)+'>'+r[1]+'</button>'});
+  if(kennt)knoepfe.push('<button type="button" class="btn" '+ovKenntAttr(sid,eid,true)+'>+ Kennt das Objekt</button>');
+  return {key:key,html:'<li>'+kopf+knoepfe.join('')+'</li>'};
+}
+/* Trefferliste der durchsuchbaren Auswahl (Suchtext ui.ovPick): cands = [ovPickItem(…)], höchstens 8 sichtbar */
+function ovPickList(cands){
+  var q=ui.ovPick.trim().toLowerCase(),max=8;
+  var hit=cands.filter(function(c){return !q||c.key.toLowerCase().indexOf(q)>-1}),show=hit.slice(0,max);
+  return (show.length?'<ul class="ov-pick">'+show.map(function(c){return c.html}).join('')+'</ul>':'<p class="muted small">Keine Treffer.</p>')+(hit.length>show.length?'<p class="muted small">\u2026 und '+(hit.length-show.length)+' weitere. Suche eingrenzen.</p>':'');
+}
+/* Suchfeld mit Trefferliste; Eingaben aktualisieren nur .ov-pickbox (data-kind/-id steuern ovPickFill) */
+function ovPicker(legend,kind,id,listHtml,ph){
+  return '<fieldset><legend>'+esc(legend)+'</legend><input type="search" data-f="ov-pick" data-kind="'+kind+'" data-id="'+id+'" value="'+esc(ui.ovPick)+'" placeholder="'+esc(ph||'Name suchen')+'" aria-label="'+esc(legend)+'" autocomplete="off"><div class="ov-pickbox">'+listHtml+'</div></fieldset>';
+}
+function ovPickFill(kind,id){return kind==='site'?sitePickHtml(siteById(id)):kind==='emp'?teamPickHtml(id):''}
+function nextClosure(s){
+  var t=iso(new Date()),c=(s.closures||[]).filter(function(x){return x.to>=t}).sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0})[0];
+  return c?(c.from===c.to?fmtD(c.from):fmtD(c.from)+'\u2013'+fmtD(c.to))+(c.note?' ('+c.note+')':''):'';
+}
+function siteList(){
+  var P=ui.ovSite,q=P.q.trim().toLowerCase();
+  return state.sites.filter(function(s){
+    if(P.show==='nostaff'&&ovHas(s.staff))return false;
+    if(P.show==='nosub'&&ovHas(s.subs))return false;
+    if(q&&(s.name+' '+(s.address||'')+' '+(s.staff||[]).concat(s.subs||[]).map(function(i){var e=empById(i);return e?e.name:''}).join(' ')).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }).sort(ovBy);
+}
+function siteTable(){
+  var l=siteList();
+  if(!state.sites.length)return '<p class="muted">Noch keine Objekte angelegt.</p>';
+  if(!l.length)return '<p class="muted">Keine Objekte gefunden.</p>';
+  var team=function(ids){return ovHas(ids)?ovNames(ids,4):ovTag('fehlt','s')};
+  return ovCount(l.length,state.sites.length,'Objekten')+'<div class="gridwrap"><table class="ov-t"><thead><tr><th scope="col">Objekt</th><th scope="col">Arbeitszeiten</th><th scope="col">Feste Mitarbeiter</th><th scope="col">Vertreter</th><th scope="col">Nächster Schließtag</th></tr></thead><tbody>'+l.map(function(s){
+    var ht=siteHoursText(s),nc=nextClosure(s);
+    return '<tr data-act="site-open" data-id="'+s.id+'"><td data-l="Objekt"><button type="button" class="ov-link" data-act="site-open" data-id="'+s.id+'">'+esc(s.name)+'</button>'+(s.address?'<small class="addr">'+esc(s.address)+'</small>':'')+'</td>'
+      +'<td data-l="Zeiten">'+(ht?esc(ht):'<span class="muted">\u2013</span>')+'</td><td data-l="Feste Mitarbeiter">'+team(s.staff)+'</td><td data-l="Vertreter">'+team(s.subs)+'</td><td data-l="Schließtag">'+(nc?esc(nc):'<span class="muted">\u2013</span>')+'</td></tr>';
+  }).join('')+'</tbody></table></div>';
+}
+function viewSite(){
+  var P=ui.ovSite;
+  return banner()+'<section class="panel"><h2>Objekte ('+state.sites.length+')</h2><p class="muted small">Pro Objekt eine Adresse, beliebig viele Reinigungskräfte (feste Mitarbeiter und Vertreter). Eine Person ist pro Objekt entweder fester Mitarbeiter oder Vertreter. Notizen ohne Zugangscodes, Alarmcodes oder Schl\u00fcsselinfos. Zum Bearbeiten ein Objekt in der Tabelle anklicken.</p><form class="inline" data-form="site"><label>Objektname<input name="name" required maxlength="60" autocomplete="off"></label><label>Adresse<input name="address" maxlength="120" autocomplete="off"></label><label>Notiz (optional)<input name="note" maxlength="120" autocomplete="off"></label><button class="btn primary" type="submit">Hinzuf\u00fcgen</button></form>'
+   +'<div class="toolbar ov-bar"><label class="ov-s">Suche<input type="search" data-f="ov-site-q" value="'+esc(P.q)+'" placeholder="Objekt, Adresse oder Person" autocomplete="off"></label>'
+   +'<label>Anzeigen<select data-f="ov-site-show">'+ovOpt('',P.show,'Alle Objekte')+ovOpt('nostaff',P.show,'ohne feste Mitarbeiter')+ovOpt('nosub',P.show,'ohne Vertreter')+'</select></label></div>'
+   +'<div id="ovRes">'+siteTable()+'</div></section>';
+}
+function siteForm(s){
+  var chk=function(kind,list,pool){return pool.map(function(e){
+    var on=(s[list]||[]).indexOf(e.id)>-1;
+    return '<label><input type="checkbox" data-f="'+kind+'" data-id="'+s.id+'" value="'+e.id+'"'+(on?' checked':'')+'> '+esc(e.name)+'</label>';
+  }).join('')||'<span class="muted small">Noch niemand dieser Funktion angelegt (Reiter „Mitarbeitende“).</span>'};
+  return '<article class="site-card"><div class="site-head"><label>Objektname<input data-f="site-name" data-id="'+s.id+'" value="'+esc(s.name)+'" maxlength="60"></label><label>Adresse (nur eine)<input data-f="site-addr" data-id="'+s.id+'" value="'+esc(s.address||'')+'" maxlength="120" autocomplete="off"></label><label>Notiz<input data-f="site-note" data-id="'+s.id+'" value="'+esc(s.note||'')+'" maxlength="120"></label></div>'
+      +'<fieldset><legend>Arbeitszeiten (leer = kein Einsatz an dem Tag)</legend><div class="hours">'+[0,1,2,3,4,5,6].map(function(i){var h=(s.hours||[])[i]||{start:'',end:''};return '<div class="hrow"><span>'+DAYS[i]+'</span><input type="time" step="900" aria-label="'+DAYS[i]+' von" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="start" value="'+h.start+'"><input type="time" step="900" aria-label="'+DAYS[i]+' bis" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="end" value="'+h.end+'"></div>'}).join('')+'</div><div class="actions-row" style="margin-top:6px"><button class="btn" data-act="hours-mf" data-id="'+s.id+'">Zeiten von Montag auf Mo\u2013Fr kopieren</button></div></fieldset>'
+      +'<fieldset><legend>Feste Mitarbeiter ('+(s.staff||[]).filter(empById).length+')</legend><div class="ov-tags">'+roleChips(s,'staff','u')+'</div></fieldset>'
+      +'<fieldset><legend>Vertreter ('+(s.subs||[]).filter(empById).length+')</legend><div class="ov-tags">'+roleChips(s,'subs','')+'</div></fieldset>'
+      +ovPicker('Reinigungskraft hinzufügen','site',s.id,sitePickHtml(s))
+      +kenntHistorieHtml(s)
+      +'<fieldset><legend>Zuständiger Außendienst</legend><div class="days">'+chk('site-field','field',fieldStaff())+'</div></fieldset>'
+      +closureBlock(s)
+      +'<div class="actions-row"><button class="btn danger" data-act="del-site" data-id="'+s.id+'">Objekt l\u00f6schen</button></div></article>';
+}
+function roleChips(s,k,cls){
+  return (s[k]||[]).map(empById).filter(Boolean).sort(ovBy).map(function(e){return ovChip(e.name,ovRoleAttr(s.id,e.id,k,false),cls)}).join('')||'<span class="muted small">Niemand.</span>';
+}
+function sitePickHtml(s){
+  if(!s)return '';
+  var vonHand=kenntnisVonHand(s.id),ix={stamm:{},vert:{}};
+  state.sites.forEach(function(x){(x.staff||[]).forEach(function(i){ix.stamm[i]=(ix.stamm[i]||0)+1});(x.subs||[]).forEach(function(i){ix.vert[i]=(ix.vert[i]||0)+1})});
+  var cands=cleaners().filter(function(e){return (s.staff||[]).indexOf(e.id)<0&&(s.subs||[]).indexOf(e.id)<0||vonHand.indexOf(e.id)<0}).sort(ovBy).map(function(e){
+    var ohneRolle=(s.staff||[]).indexOf(e.id)<0&&(s.subs||[]).indexOf(e.id)<0;
+    return ovPickItem(e.name,'<span class="ov-pn">'+esc(e.name)+'</span><span class="ov-tags">'+(e.springer?ovTag('Springer','u'):'')+ovTag('Fest: '+(ix.stamm[e.id]||0)+', Vertreter: '+(ix.vert[e.id]||0))+'</span>',s.id,e.id,ohneRolle?[['staff','+ Feste Mitarbeiter'],['subs','+ Vertreter']]:[],vonHand.indexOf(e.id)<0);
+  });
+  return ovPickList(cands);
+}
+/* Objektkenntnis von Hand (Objektfeld known): Person eintragen (an) oder entfernen */
+function setzeKennt(sid,eid,an){
+  var s=siteById(sid);if(!s)return;
+  s.known=(s.known||[]).filter(function(x){return x!==eid});
+  if(an)s.known.push(eid);
+}
+/* Eine Person ist pro Objekt in höchstens einer Rolle (staff, subs oder field): erst aus allen Rollen entfernen, dann – wenn an – eintragen */
+function setzeRolle(sid,eid,rolle,an){
+  var s=siteById(sid);if(!s)return;
+  ['staff','subs','field'].forEach(function(k){s[k]=(s[k]||[]).filter(function(x){return x!==eid})});
+  if(an&&['staff','subs','field'].indexOf(rolle)>-1)s[rolle].push(eid);
+}
+function siteDlgHtml(id){
+  var s=siteById(id);if(!s)return null;
+  return '<div data-ovdlg="site"><div class="ov-dh"><h2>Objekt bearbeiten</h2><button class="btn" data-act="close">Schließen</button></div>'+siteForm(s)+'</div>';
+}
+/* Gemeinsamer Dialog für Objekt (kind „site“) und Person (kind „emp“); ui.ovDlg = {kind,id} */
+function ovDlgHtml(d){return d.kind==='site'?siteDlgHtml(d.id):teamDlgHtml(d.id)}
+function openOvDlg(kind,id){
+  ui.ovDlg={kind:kind,id:id};ui.ovPick='';
+  openModal(ovDlgHtml(ui.ovDlg));
+  var sh=$('#modal .sheet');if(sh)sh.classList.add('ov-w');
+}
+/* Dialog nach jedem render() auffrischen; Bildlauf und Fokus im Suchfeld bleiben erhalten */
+function refreshOvDlg(){
+  var m=$('#modal'),sh=m.querySelector('.sheet');
+  if(!ui.ovDlg||m.hidden||!sh||!sh.querySelector('[data-ovdlg="'+ui.ovDlg.kind+'"]'))return;
+  var h=ovDlgHtml(ui.ovDlg);if(h===null){ui.ovDlg=null;closeModal();return}
+  var top=sh.scrollTop,ae=document.activeElement,inPick=ae&&ae.closest&&ae.closest('.ov-pickbox');
+  sh.innerHTML=h;sh.scrollTop=top;
+  if(inPick){var pi=sh.querySelector('[data-f="ov-pick"]');if(pi)pi.focus()}
+}
+
+function viewAbs(){
+  if(!state.employees.length)return banner()+'<div class="panel empty"><h2>Keine Mitarbeitenden</h2><p>Lege zuerst Mitarbeitende an, dann kannst du Urlaub und Krankheit eintragen.</p><div class="actions"><button class="btn primary" data-act="tab" data-tab="emp">Mitarbeitende anlegen</button></div></div>';
+  var today=iso(new Date());
+  var opts=state.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>'}).join('');
+  var list=state.absences.filter(function(a){return empById(a.empId)}).slice().sort(function(a,b){return a.from<b.from?1:a.from>b.from?-1:0});
+  var ovl=planMerge(state.absences.slice()),ovIds={};
+  ovl.forEach(function(c){c.items.forEach(function(i){ovIds[i.id]=1})});
+  var spl=syncPlan();
+  var syncBanner=spl.add.length||spl.remove.length?'<div class="alertbox" role="status"><strong>'+(spl.add.length?spl.add.length+(spl.add.length===1?' Urlaubseintrag für Schließtage fehlt':' Urlaubseinträge für Schließtage fehlen'):'')+(spl.add.length&&spl.remove.length?', ':'')+(spl.remove.length?spl.remove.length+(spl.remove.length===1?' Eintrag ist veraltet':' Einträge sind veraltet'):'')+'.</strong> <button class="btn" data-act="abs-sync" style="margin-left:8px">Mit Objektdaten abgleichen</button></div>':'';
+  var ovBanner=ovl.length?'<div class="alertbox warn" role="alert"><strong>'+ovl.length+(ovl.length===1?' Überschneidung':' Überschneidungen')+'</strong> bei Abwesenheiten derselben Person. <button class="btn" data-act="abs-merge-all" style="margin-left:8px">Zusammenlegen</button></div>':'';
+  var rows=list.map(function(a){
+    var e=empById(a.empId),n=dayNum(a.to)-dayNum(a.from)+1,cur=a.from<=today&&a.to>=today;
+    return '<tr'+(ovIds[a.id]?' class="ovrow"':'')+'><td>'+esc(e.name)+(ovIds[a.id]?' <small class="over">überschneidet</small>':'')+'</td><td>'+artHtml(a)+'</td><td class="num">'+fmtD(a.from)+a.from.slice(0,4)+' bis '+fmtD(a.to)+a.to.slice(0,4)+'</td><td class="num">'+n+(n===1?' Tag':' Tage')+(cur?' (aktuell)':'')+'</td><td><div class="actions-row"><button class="btn" data-act="edit-abs" data-id="'+a.id+'">Bearbeiten</button><button class="btn danger" data-act="del-abs" data-id="'+a.id+'">Löschen</button></div></td></tr>';
+  }).join('');
+  var table=rows?'<div class="scroll-x"><table class="abs-t"><thead><tr><th scope="col">Name</th><th scope="col">Art</th><th scope="col">Zeitraum</th><th scope="col">Dauer</th><th scope="col"><span class="sr">Aktion</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Noch keine Abwesenheiten eingetragen.</p>';
+  return banner()+'<section class="panel"><h2>Abwesenheiten ('+list.length+')</h2>'+syncBanner+ovBanner+'<p class="muted small">Bei Krankheit nur Zeitraum eintragen, keine Diagnose. Im Wochenplan steht der Status mit Enddatum, z. B. „krank bis 18.12.“. Mit der Option unten zeigst du „krank“ dort nur als „abwesend“.</p><form class="inline" data-form="abs"><label>Person<select name="emp">'+opts+'</select></label><label>Art<select name="type"><option value="urlaub">Urlaub</option><option value="krank">Krank</option><option value="schliess">Urlaub während Schließtage</option></select></label><label>Von<input type="date" name="from" value="'+today+'" required></label><label>Bis (einschließlich)<input type="date" name="to" value="'+today+'" required></label><button class="btn primary" type="submit">Eintragen</button></form><div class="err" id="aerr" role="alert"></div>'+table+'<div class="actions-row" style="margin-top:16px;align-items:center"><label class="chk" style="margin-left:0"><input type="checkbox" data-f="hidesick"'+(state.hideSick?' checked':'')+'> Krank in Planansichten nur als „abwesend“ zeigen</label><button class="btn" data-act="abs-merge-all">Überschneidungen zusammenlegen</button><button class="btn" data-act="abs-sync">Mit Objektdaten abgleichen</button><button class="btn" data-act="purge-abs">Einträge löschen, die vor über 6 Monaten endeten</button></div></section>';
+}
+
+function fmtDays(arr){
+  var runs=[],i=0;
+  while(i<arr.length){var j=i;while(j+1<arr.length&&arr[j+1]===arr[j]+1)j++;runs.push(j>i?DAYS[arr[i]]+'\u2013'+DAYS[arr[j]]:DAYS[arr[i]]);i=j+1}
+  return runs.join(', ');
+}
+function siteHoursText(site){
+  var g={},order=[];
+  normHours(site.hours).forEach(function(h,i){if(h.start&&h.end){var k=h.start+'\u2013'+h.end;if(!g[k]){g[k]=[];order.push(k)}g[k].push(i)}});
+  return order.map(function(k){return fmtDays(g[k])+' '+k}).join('; ');
+}
+function eventColor(id){var i=state.employees.findIndex(function(e){return e.id===id});return 'hsl('+((i*47+170)%360)+',50%,34%)'}
+function layoutDay(evs){
+  evs.sort(function(a,b){return a.st-b.st||b.en-a.en});
+  var cols=[],cluster=[],cEnd=-1,out=[];
+  var flush=function(){var n=cols.length;cluster.forEach(function(e){e.n=n});out=out.concat(cluster);cols=[];cluster=[];cEnd=-1};
+  evs.forEach(function(e){
+    if(cluster.length&&e.st>=cEnd)flush();
+    var c=0;while(cols[c]!==undefined&&cols[c]>e.st)c++;
+    cols[c]=e.en;e.c=c;cluster.push(e);cEnd=Math.max(cEnd,e.en);
+  });
+  flush();return out;
+}
+function sprTable(vis){
+  var trs='';
+  vis.forEach(function(e){
+    var n=0;
+    state.sites.forEach(function(st){
+      var r=(st.staff||[]).indexOf(e.id)>-1?'fester Mitarbeiter':((st.subs||[]).indexOf(e.id)>-1?'Vertreter':((st.field||[]).indexOf(e.id)>-1?'zuständig':''));
+      if(!r)return;n++;
+      var ht=siteHoursText(st);
+      trs+='<tr><td><span class="dot" style="--c:'+eventColor(e.id)+';display:inline-block;margin-right:6px"></span>'+esc(e.name)+'</td><td>'+esc(st.name)+(st.address?'<small class="addr">'+esc(st.address)+'</small>':'')+'</td><td>'+r+'</td><td class="num">'+(ht?esc(ht):'<span class="muted">keine Zeiten hinterlegt</span>')+'</td></tr>';
+    });
+    if(!n)trs+='<tr><td><span class="dot" style="--c:'+eventColor(e.id)+';display:inline-block;margin-right:6px"></span>'+esc(e.name)+'</td><td colspan="3" class="muted">'+(isCleaner(e)?'Keinem Objekt zugeordnet, wird bei Vertretungen trotzdem vorgeschlagen.':'Keinem Objekt zugeordnet.')+'</td></tr>';
+  });
+  var table=trs?'<div class="scroll-x"><table class="mini"><thead><tr><th scope="col">Person</th><th scope="col">Objekt</th><th scope="col">Rolle</th><th scope="col">Arbeitszeiten des Objekts</th></tr></thead><tbody>'+trs+'</tbody></table></div>':'<p class="muted small">Alle Personen sind ausgeblendet.</p>';
+  return table;
+}
+
+function viewSpr(){
+  var sp=cleaners().filter(function(e){return e.springer}),ad=fieldStaff(),all=sp.concat(ad);
+  if(!all.length)return banner()+'<div class="panel empty"><h2>Keine Springer oder Außendienstmitarbeiter</h2><p>Markiere im Reiter „Mitarbeitende“ Reinigungskräfte als Springer oder lege Außendienstmitarbeiter an. Sie erscheinen dann hier im Kalender mit ihren Einsätzen und Abwesenheiten.</p><div class="actions"><button class="btn primary" data-act="tab" data-tab="emp">Zu den Mitarbeitenden</button></div></div>';
+  ui.sprHide=ui.sprHide||{};
+  var vis=all.filter(function(e){return !ui.sprHide[e.id]}),visIds=vis.map(function(e){return e.id}),visSp=vis.filter(isCleaner);
+  var plan=ui.sprView!=='cal';
+  var segHtml='<span class="seg" role="group" aria-label="Ansicht"><button class="btn'+(plan?' primary':'')+'" data-act="spr-view" data-v="plan" aria-pressed="'+plan+'">Wochenplan</button><button class="btn'+(plan?'':' primary')+'" data-act="spr-view" data-v="cal" aria-pressed="'+!plan+'">Kalender</button></span>';
+  if(plan){
+    var bar='<div class="toolbar"><div class="sprpeople">'+all.map(function(e){return '<label class="gcal-cal" style="--c:'+empColor(e.id)+'"><input type="checkbox" data-f="spr-toggle" data-id="'+e.id+'"'+(ui.sprHide[e.id]?'':' checked')+'><span>'+esc(e.name)+' <small class="badge">'+(isCleaner(e)?'Springer':'Außendienst')+'</small></span></label>'}).join('')+'</div><span class="spacer"></span>'+segHtml+'</div>';
+    return banner()+bar+viewPlan({ids:visIds,all:visIds})+'<details class="panel" open style="margin-top:16px"><summary><strong>Objekte und Arbeitszeiten</strong></summary><div style="margin-top:8px">'+sprTable(vis)+'</div></details>';
+  }
+  var ws=ui.week,we=addDays(ws,6),A=analyze(ws),today=iso(new Date()),HP=44;
+  var days=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)});
+  var evs=state.shifts.filter(function(x){return visIds.indexOf(x.empId)>-1&&x.date>=ws&&x.date<=we});
+  var mn=1440,mx=0;evs.forEach(function(x){mn=Math.min(mn,tmin(x.start));mx=Math.max(mx,tmin(x.end))});
+  var h0=7,h1=19;
+  if(evs.length){h0=Math.max(0,Math.floor(mn/60)-1);h1=Math.min(24,Math.ceil(mx/60)+1)}
+  if(h1-h0<8)h1=Math.min(24,h0+8);
+  if(h1-h0<8)h0=Math.max(0,h1-8);
+  var H=(h1-h0)*HP;
+  var sideItem=function(e,sub){return '<label class="gcal-cal" style="--c:'+eventColor(e.id)+'"><input type="checkbox" data-f="spr-toggle" data-id="'+e.id+'"'+(ui.sprHide[e.id]?'':' checked')+'><span>'+esc(e.name)+'<small class="muted"> '+sub+'</small></span></label>'};
+  var side=(sp.length?'<h3 style="margin-top:0">Springer</h3>'+sp.map(function(e){var free=Math.min(freieMinuten(e.id,ws),freieMinuten(e.id,we));return sideItem(e,free>=0?'frei '+fmtH(free)+' h':'überbucht')}).join(''):'')
+    +(ad.length?'<h3'+(sp.length?'':' style="margin-top:0"')+'>Außendienst</h3>'+ad.map(function(e){var n=state.sites.filter(function(x){return (x.field||[]).indexOf(e.id)>-1}).length;return sideItem(e,n+(n===1?' Objekt':' Objekte'))}).join(''):'');
+  var heads=days.map(function(d,i){return '<div class="gdayh'+(d===today?' today':'')+'"><small>'+DAYS[i].toUpperCase()+'</small><b>'+Number(d.slice(8))+'</b></div>'}).join('');
+  var abs=state.absences.filter(function(a){return visIds.indexOf(a.empId)>-1&&a.from<=we&&a.to>=ws}).sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0});
+  var lanes=[],absHtml='';
+  abs.forEach(function(a){
+    var s0=Math.max(0,dayNum(a.from)-dayNum(ws)),e0=Math.min(6,dayNum(a.to)-dayNum(ws)),ln=0;
+    while(lanes[ln]!==undefined&&lanes[ln]>=s0)ln++;
+    lanes[ln]=e0;
+    var emp=empById(a.empId),k=a.type==='urlaub'?'urlaub':(state.hideSick?'neutral':'krank');
+    absHtml+='<button class="gab '+k+'" style="grid-column:'+(s0+1)+'/'+(e0+2)+';grid-row:'+(ln+1)+'" data-act="edit-abs" data-id="'+a.id+'" title="'+esc((emp?emp.name:'')+': '+planLabel(a)+' '+fmtD(a.from)+'\u2013'+fmtD(a.to))+'">'+absIcon(a)+esc(emp?emp.name:'')+' \u00b7 '+planLabel(a)+'</button>';
+  });
+  var nowD=new Date(),nm=nowD.getHours()*60+nowD.getMinutes();
+  var cols=days.map(function(d){
+    var list=evs.filter(function(x){return x.date===d}).map(function(x){return {s:x,st:tmin(x.start),en:tmin(x.end)}});
+    var html=layoutDay(list).map(function(e){
+      var x=e.s,st=siteById(x.siteId),emp=empById(x.empId);
+      var top=(e.st-h0*60)/60*HP,hgt=Math.max(20,(e.en-e.st)/60*HP-2),left=e.c/e.n*100,w=100/e.n;
+      var bad=A.bad.has(x.id)||A.over.has(x.empId);
+      return '<button class="gev'+(bad?' bad':'')+'" style="top:'+top+'px;height:'+hgt+'px;left:calc('+left+'% + 1px);width:calc('+w+'% - 3px);--c:'+eventColor(x.empId)+'" data-act="edit" data-id="'+x.id+'" title="'+esc((emp?emp.name+', ':'')+(st?st.name:'')+', '+x.start+'\u2013'+x.end+(bad?' (Konflikt)':''))+'"><b>'+x.start+'\u2013'+x.end+'</b>'+esc(st?st.name:'?')+(visSp.length>1&&emp?'<span class="gn">'+esc(emp.name)+'</span>':'')+(x.forId?'<span class="gn">Vertretung für '+esc((function(){var q=state.shifts.find(function(y){return y.id===x.forId}),qe=q&&empById(q.empId);return qe?qe.name:'?'})())+'</span>':'')+'</button>';
+    }).join('');
+    var now=(d===today&&nm>=h0*60&&nm<=h1*60)?'<div class="gnow" style="top:'+((nm-h0*60)/60*HP)+'px"></div>':'';
+    return '<div class="gday'+(d===today?' today':'')+'" data-act="grid" data-date="'+d+'" data-h0="'+h0+'" data-hp="'+HP+'" style="height:'+H+'px;--hh:'+HP+'px">'+html+now+'</div>';
+  }).join('');
+  var tl='';for(var h=h0+1;h<h1;h++)tl+='<span class="gtime" style="top:'+((h-h0)*HP)+'px">'+p2(h)+':00</span>';
+  var table=sprTable(vis);
+  var title=parse(addDays(ws,3)).toLocaleDateString('de-DE',{month:'long',year:'numeric'})+' \u00b7 KW '+isoWeek(ws);
+  return banner()+'<div class="gcal"><aside class="gcal-side"><div class="panel"><h2>Personen</h2>'+side+'<p class="muted small" style="margin:8px 0 0">Zuordnung zu Objekten \u00e4nderst du im Reiter \u201eObjekte\u201c. Klick ins leere Raster oder auf \u201e+ Einsatz\u201c legt einen Einsatz an, wie im Wochenplan. Klick auf einen Einsatz \u00f6ffnet ihn, Klick auf einen Ganzt\u00e4gigen die Abwesenheit. Eins\u00e4tze von Au\u00dfendienstmitarbeitenden legst du genauso an.</p></div></aside>'
+   +'<section class="gcal-main"><div class="toolbar"><button class="btn primary" data-act="spr-add">+ Einsatz</button><button class="btn" data-act="today">Heute</button><button class="btn" data-act="wk" data-n="-7" aria-label="Vorige Woche">\u2039</button><button class="btn" data-act="wk" data-n="7" aria-label="N\u00e4chste Woche">\u203a</button><span class="week gtitle">'+title+'</span><span class="spacer"></span>'+segHtml+'</div>'
+   +'<div class="gscroll"><div class="gwrap"><div class="ghead"><div class="grow"><div></div>'+heads+'</div><div class="gallday"><div class="glbl">Ganzt\u00e4gig</div><div class="gabs">'+absHtml+'</div></div></div>'
+   +'<div class="gbody"><div class="gtimes" style="height:'+H+'px">'+tl+'</div>'+cols+'</div></div></div></section></div>'
+   +'<details class="panel" open style="margin-top:16px"><summary><strong>Objekte und Arbeitszeiten</strong></summary><div style="margin-top:8px">'+table+'</div></details>';
+}
+
+function viewData(){
+  var json=JSON.stringify(state,null,1);
+  return banner()+'<div class="cols">'
+  +'<section class="panel"><h2>Datenschutz</h2><ul class="plain"><li>Alle Daten liegen nur in diesem Browser. Es wird nichts an einen Server gesendet.</li><li>Erfasst werden nur Name oder Kürzel, Monatsstunden, Objektname, Einsatzzeiten und Abwesenheiten (Urlaub oder krank, nur Zeitraum). Dazu die Objektadresse. Keine privaten Adressen von Mitarbeitenden, keine Diagnosen, keine Geburtsdaten. Ist ein Objekt ein Privathaushalt, ist auch dessen Adresse ein personenbezogenes Datum.</li><li>Löschen ist jederzeit möglich: einzelne Personen unter „Mitarbeitende“, alles unten.</li></ul><h2>Vor dem Echtbetrieb klären</h2><ul class="plain"><li>Eintrag im Verzeichnis der Verarbeitungstätigkeiten und Löschfristen für alte Pläne.</li><li>Zugriffsschutz: Wer am selben Rechner und Browser-Profil sitzt, sieht die Daten.</li><li>Angaben zu Krankheit gelten als Gesundheitsdaten (Art. 9 DSGVO): Zugriff eng begrenzen und früh löschen, siehe „Abwesenheiten“.</li><li>Falls vorhanden, Betriebsrat einbinden. Dies ist keine Rechtsberatung.</li></ul></section>'
+  +'<section class="panel"><h2>Sicherung</h2><p class="small muted">Der Browser kann Daten verlieren, etwa beim Löschen des Verlaufs. Kopiere die Sicherung regelmäßig in eine Datei an einem geschützten Ort.</p><textarea id="bk" readonly aria-label="Sicherung">'+esc(json)+'</textarea><div class="actions-row" style="margin:8px 0 16px"><button class="btn" data-act="copy">In Zwischenablage kopieren</button></div><label>Sicherung einspielen (ersetzt alle Daten)<textarea id="imp" placeholder="Gesicherten Text hier einfügen"></textarea></label><div class="actions-row" style="margin-top:8px"><button class="btn" data-act="import">Einspielen</button><span class="spacer"></span><button class="btn primary" data-act="sample-merge">Testdaten ergänzen</button><button class="btn" data-act="sample-ask">Testdaten ersetzen</button><button class="btn danger" data-act="wipe">Alle Daten löschen</button></div></section></div>';
+}
+
+var TABS=[['plan','Wochenplan','Plan','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3"/>'],
+  ['emp','Mitarbeitende','Team','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6-.3 4.3 1.1 4.8 3.8"/>'],
+  ['spr','Springer & Außendienst','Springer','<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'],
+  ['abs','Abwesenheiten','Abwesend','<path d="M12 21c.4-4.4.1-8-1.6-11.5"/><path d="M10.4 9.5C9 6.7 6.2 5.7 3.5 6.6M10.4 9.5C8 8.4 5.6 9.4 4.4 11.8M10.4 9.5c.9-2.8 3.4-4.4 6.4-4.1M10.4 9.5c2.4-.6 4.7.6 5.6 3M10.4 9.5c-.4-2.5.5-4.6 2.4-6"/><path d="M7 21h10"/>'],
+  ['site','Objekte','Objekte','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7.5h2M13 7.5h2M9 11.5h2M13 11.5h2M10 21v-4h4v4"/>'],
+  ['data','Daten','Daten','<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>']];
+var HEADS={plan:'Einsätze pro Objekt und Tag, mit Konflikten und Auslastung.',emp:'Reinigungskräfte und Außendienst verwalten.',spr:'Wer einspringen kann und wo der Außendienst zuständig ist.',abs:'Urlaub, Krankheit und Urlaub während Schließtage.',site:'Adressen, Arbeitszeiten, Teams und Schließtage der Objekte.',data:'Sicherung, Datenschutz und Testdaten.'};
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map(function(x){return '<button role="tab" aria-selected="'+(ui.tab===x[0])+'" data-act="tab" data-tab="'+x[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+x[3]+'</svg><span class="lbl">'+esc(x[1])+'</span><span class="lbl-s">'+x[2]+'</span></button>'}).join('');
+}
+function pageHead(){
+  var t=TABS.find(function(x){return x[0]===ui.tab});
+  return t?'<header class="pagehead"><h1>'+esc(t[1])+'</h1><p>'+HEADS[ui.tab]+'</p></header>':'';
+}
+function absIconT(t,raw){
+  var k=t==='schliess'?'schliess':t==='urlaub'?'urlaub':((state.hideSick&&!raw)?'neutral':'krank');
+  var d=k==='schliess'?'<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>':k==='urlaub'?'<path d="M8.5 14.5C8.7 11.5 8.2 8.5 7 6"/><path d="M7 6C5.8 4 3.8 3.6 1.8 4.6M7 6C5.2 5.6 3.6 6.4 2.8 8M7 6C8.4 3.8 10.6 3.4 12.8 4.4M7 6C8.8 5.8 10.6 6.8 11.4 8.4M7 6C6.6 4.4 6.8 3 8 1.8"/><path d="M4.5 14.5h8"/>':k==='krank'?'<path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z"/>':'<circle cx="8" cy="8" r="6"/><path d="M3.8 12.2l8.4-8.4"/>';
+  return '<svg class="ico '+k+'" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+d+'</svg>';
+}
+function absIcon(a,raw){return absIconT(a.type,raw)}
+function absForm(ab){
+  var opts=state.employees.map(function(e){return '<option value="'+e.id+'"'+(e.id===ab.empId?' selected':'')+'>'+esc(e.name)+'</option>'}).join('');
+  openModal('<h2>Abwesenheit bearbeiten</h2><form data-form="absedit" data-id="'+ab.id+'"><div class="fields"><label>Person<select name="emp">'+opts+'</select></label><label>Art<select name="type"><option value="urlaub"'+(ab.type==='urlaub'&&!(ab.auto||ab.kind==='schliess')?' selected':'')+'>Urlaub</option><option value="krank"'+(ab.type==='krank'?' selected':'')+'>Krank</option><option value="schliess"'+(ab.auto||ab.kind==='schliess'?' selected':'')+'>Urlaub während Schließtage</option></select></label><div class="two"><label>Von<input type="date" name="from" value="'+ab.from+'" required></label><label>Bis (einschlie\u00dflich)<input type="date" name="to" value="'+ab.to+'" required></label></div></div><div class="err" id="err" role="alert"></div><div class="actions-row"><button class="btn primary" type="submit">Speichern</button><button class="btn" type="button" data-act="close">Abbrechen</button><span class="spacer"></span><button class="btn danger" type="button" data-act="del-abs" data-id="'+ab.id+'">L\u00f6schen</button></div></form>');
+}
+function isCleaner(e){return e.role!=='aussendienst'}
+function cleaners(){return state.employees.filter(isCleaner)}
+function fieldStaff(){return state.employees.filter(function(e){return e.role==='aussendienst'})}
+function covered(s){return !!s.empId&&!!absOn(s.empId,s.date)&&state.shifts.some(function(x){return x.forId===s.id})}
+/* ---------- Objektkenntnis ---------- */
+/* Eine Person kennt ein Objekt, wenn sie dort vor heute mindestens einen Einsatz hatte (Vertretungen zählen,
+   selbst vertretene Einsätze nicht) oder wenn es von Hand hinterlegt ist. Der Index über alle Einsätze wird
+   einmal je Render/Speichern aufgebaut (kenntCache) und von den drei Abfragen unten genutzt. */
+var kenntCache=null;
+function kenntCacheLeeren(){kenntCache=null}
+// Ids der Personen, die das Objekt von Hand kennen (Objektfeld known).
+function kenntnisVonHand(siteId){var st=siteById(siteId);return st&&Array.isArray(st.known)?st.known:[]}
+function kenntIndex(){
+  var heute=iso(new Date());
+  if(kenntCache&&kenntCache.heute===heute)return kenntCache.ix;
+  var ix={},vertreten={};
+  var anlegen=function(siteId,empId){var o=ix[siteId]||(ix[siteId]={});return o[empId]||(o[empId]={anzahl:0,zuletzt:'',vonHand:false})};
+  state.shifts.forEach(function(s){if(s.forId)vertreten[s.forId]=1});
+  state.shifts.forEach(function(s){
+    if(!s.empId||!s.siteId||s.date>=heute||vertreten[s.id])return;
+    var k=anlegen(s.siteId,s.empId);
+    k.anzahl++;
+    if(s.date>k.zuletzt)k.zuletzt=s.date;
+  });
+  state.sites.forEach(function(st){kenntnisVonHand(st.id).forEach(function(id){anlegen(st.id,id).vonHand=true})});
+  kenntCache={heute:heute,ix:ix};
+  return ix;
+}
+// Eintrag der Person im Objekt als Kopie {anzahl, zuletzt ('JJJJ-MM-TT' oder ''), vonHand} oder null.
+function kenntEintrag(siteId,empId){
+  var o=kenntIndex()[siteId],k=o&&o[empId];
+  return k?{anzahl:k.anzahl,zuletzt:k.zuletzt,vonHand:k.vonHand}:null;
+}
+// Wer kennt das Objekt: {Personen-Id: {anzahl, zuletzt, vonHand}}; nur existierende Personen.
+function objektkenntnis(siteId){
+  var o=kenntIndex()[siteId]||{},r={};
+  Object.keys(o).forEach(function(id){if(empById(id))r[id]=kenntEintrag(siteId,id)});
+  return r;
+}
+function kenntObjekt(empId,siteId){return !!kenntEintrag(siteId,empId)}
+// Objekte, die die Person kennt: [{site, anzahl, zuletzt, vonHand}], nach Objektname sortiert.
+function kenntnisObjekte(empId){
+  return state.sites.filter(function(s){return kenntObjekt(empId,s.id)}).sort(ovBy).map(function(s){var k=kenntEintrag(s.id,empId);return {site:s,anzahl:k.anzahl,zuletzt:k.zuletzt,vonHand:k.vonHand}});
+}
+function kenntText(k){
+  if(k.anzahl)return k.anzahl+(k.anzahl===1?' Einsatz':' Einsätze')+', zuletzt '+fmtFull(k.zuletzt)+(k.vonHand?', von Hand hinterlegt':'');
+  return k.vonHand?'von Hand hinterlegt':'';
+}
+// Zeile der Abschnitte „Objektkenntnis“ und „Kennt Objekte“: name, Eintrag k, rm = Attribut-Text des × (nur Handeinträge im Objekt-Dialog).
+function kenntZeile(name,k,rm){return {name:name,anzahl:k.anzahl,zuletzt:k.zuletzt,vonHand:k.vonHand,rm:rm||''}}
+function kenntListe(legende,zeilen){
+  return '<fieldset><legend>'+legende+' ('+zeilen.length+')</legend>'+(zeilen.length?'<ul class="plain small">'+zeilen.map(function(z){return '<li><strong>'+esc(z.name)+'</strong> <span class="muted">'+esc(kenntText(z))+'</span>'+(z.rm?' <button type="button" class="btn" '+z.rm+' aria-label="'+esc(z.name)+' entfernen">\u00d7</button>':'')+'</li>'}).join('')+'</ul>':'<span class="muted small">Niemand.</span>')+'</fieldset>';
+}
+function kenntHistorieHtml(s){
+  var o=objektkenntnis(s.id);
+  return kenntListe('Objektkenntnis',Object.keys(o).map(function(id){return kenntZeile(empById(id).name,o[id],o[id].vonHand?ovKenntAttr(s.id,id,false):'')}).sort(ovBy));
+}
+function kenntObjekteHtml(e){
+  return kenntListe('Kennt Objekte',kenntnisObjekte(e.id).map(function(k){return kenntZeile(k.site.name,k)}));
+}
+// Geplante Minuten je Person im Zeitraum von–bis (einschließlich); Einsätze mit eingetragener Vertretung zählen nicht. Mit empId nur diese Person.
+function geplanteMinuten(von,bis,empId){var h={};state.shifts.forEach(function(s){if(s.empId&&(!empId||s.empId===empId)&&s.date>=von&&s.date<=bis&&!covered(s))h[s.empId]=(h[s.empId]||0)+tmin(s.end)-tmin(s.start)});return h}
+function weekHours(ws){return geplanteMinuten(ws,addDays(ws,6))}
+function geplanteMinutenImMonat(empId,ym){return geplanteMinuten(ym+'-01',ym+'-31',empId)[empId]||0}
+// Freie Minuten: Monatsstunden minus geplante Minuten im Kalendermonat von datum (Einsätze mit Vertretung zählen nicht). Einzige Quelle für Vorschläge und „Wer kann?“.
+function freieMinuten(empId,datum){var e=empById(empId);return e?monatsMinuten(e)-geplanteMinutenImMonat(empId,datum.slice(0,7)):0}
+// Kalendermonate der Tage aufsteigend: {ym, date (erster Tag im Monat), n (Anzahl Tage)}.
+function monateDerTage(days){var m={};days.slice().sort().forEach(function(d){var k=d.slice(0,7);if(!m[k])m[k]={ym:k,date:d,n:0};m[k].n++});return Object.keys(m).sort().map(function(k){return m[k]})}
+// Kapazität einer Person für Einsätze der Dauer dur (Minuten) an den Tagen: nicht abwesend, je Kalendermonat reichen die freien Minuten (Bedarf je Monat summiert), je Woche höchstens 48 h. Einzige Quelle für alle Vorschläge.
+// hw: Zwischenspeicher der geplanten Minuten je Montag (Woche → Person → Minuten).
+function kapazitaet(empId,days,dur,hw){
+  hw=hw||{};
+  var wochen={},abwesenheit=null;
+  days.forEach(function(d){var w=monday(d);wochen[w]=(wochen[w]||0)+1;if(!abwesenheit)abwesenheit=absOn(empId,d)||null});
+  var monate=monateDerTage(days).map(function(m){var frei=freieMinuten(empId,m.date);return {ym:m.ym,n:m.n,frei:frei,noetig:dur*m.n,knapp:frei<dur*m.n}});
+  var wk=Object.keys(wochen).sort().map(function(w){if(!hw[w])hw[w]=weekHours(w);var min=(hw[w][empId]||0)+dur*wochen[w];return {montag:w,minuten:min,ueber:min>48*60}});
+  var knapp=monate.filter(function(m){return m.knapp})[0]||null;
+  return {abwesenheit:abwesenheit,monate:monate,wochen:wk,frei:Math.min.apply(null,monate.map(function(m){return m.frei})),knapp:knapp,ueber48:wk.some(function(w){return w.ueber}),ok:!abwesenheit&&!knapp&&!wk.some(function(w){return w.ueber})};
+}
+// Vorschlagsquelle für Vertretungen: Vertreter des Objekts und Springer mit Kapazität, Springer zuerst, dann Objektkenntnis, dann nach freien Minuten. hm: geplante Minuten der Woche des ersten Tages (Zwischenspeicher).
+function substitutes(siteId,days,a0,b0,excludeId,hm){
+  var st=siteById(siteId)||{},dur=tmin(b0)-tmin(a0),subs=st.subs||[],hw={};
+  hw[monday(days[0])]=hm||weekHours(monday(days[0]));
+  var out=[];
+  state.employees.forEach(function(e){
+    var isSub=subs.indexOf(e.id)>-1;
+    if(!isCleaner(e)||e.id===excludeId||!(isSub||e.springer))return;
+    var k=kapazitaet(e.id,days,dur,hw);
+    if(k.ok)out.push({e:e,free:k.frei,spr:!!e.springer,isSub:isSub,kennt:kenntObjekt(e.id,siteId)});
+  });
+  return out.sort(function(a,b){return (b.spr-a.spr)||kenntFrei(a,b)});
+}
+// Gemeinsame Rangfolge der Vorschläge: Objektkenntnis zuerst, dann mehr freie Stunden.
+function kenntFrei(a,b){return (b.kennt-a.kennt)||(b.free-a.free)}
+function subLabel(x){return x.e.name+' ('+(x.spr?'Springer':'Vertreter')+(x.kennt?', kennt das Objekt':'')+', noch '+fmtH(x.free)+' h frei)'}
+/* Zeitüberschneidung zweier Zeitfenster (Uhrzeiten als „HH:MM“); Berührung an der Grenze zählt nicht. */
+function ueberschneidet(a0,b0,a1,b1){return tmin(a0)<tmin(b1)&&tmin(b0)>tmin(a1)}
+/* Übliche Arbeitszeit: Einsatz am selben Wochentag in den 8 Wochen vor einem der Tage, der sich mit dem Zeitfenster überschneidet. Einsätze abwesender Personen, die vertreten werden, zählen nicht (covered). */
+function arbeitetUeblich(empId,days,start,end){
+  return days.some(function(d){
+    var von=addDays(d,-56),bis=addDays(d,-1);
+    return state.shifts.some(function(x){
+      return x.empId===empId&&x.date>=von&&x.date<=bis&&dow(x.date)===dow(d)&&ueberschneidet(x.start,x.end,start,end)&&!covered(x);
+    });
+  });
+}
+/* „Wer kann?“: q={site,days,start,end,skip,fld}. ok = mögliche Personen, no = ausgeschlossene mit Gründen; beide sortiert: Objektkenntnis zuerst, dann übliche Arbeitszeit, dann freie Stunden absteigend, dann Name. Springer werden nur markiert.
+   Freie Stunden je Kalendermonat der Tage (Bedarf pro Monat summiert), dazu höchstens 48 h je Woche. */
+function whoCan(q){
+  var dur=tmin(q.end)-tmin(q.start),st=siteById(q.site)||{},res={ok:[],no:[]},hw={},mehrereMonate=monateDerTage(q.days).length>1;
+  state.employees.filter(function(e){return (q.fld?!isCleaner(e):isCleaner(e))&&(q.skip||[]).indexOf(e.id)<0}).forEach(function(e){
+    var why=[],k=kapazitaet(e.id,q.days,dur,hw);
+    if(k.abwesenheit)why.push('abwesend bis '+fmtD(k.abwesenheit.to));
+    if(q.days.some(function(d){return state.shifts.some(function(x){return x.empId===e.id&&x.date===d&&ueberschneidet(x.start,x.end,q.start,q.end)})}))why.push('Überschneidung');
+    if(k.knapp)why.push('zu wenig freie Stunden'+(mehrereMonate?' im '+monatName(k.knapp.ym):'')+' (frei '+fmtH(Math.max(k.knapp.frei,0))+' h, nötig '+fmtH(k.knapp.noetig)+' h)');
+    if(k.ueber48)why.push('über 48 h in der Woche');
+    (why.length?res.no:res.ok).push({e:e,free:k.frei,why:why,usual:arbeitetUeblich(e.id,q.days,q.start,q.end),kennt:kenntObjekt(e.id,q.site),
+      role:(st.staff||[]).indexOf(e.id)>-1?'fester Mitarbeiter':(st.subs||[]).indexOf(e.id)>-1?'Vertreter':(st.field||[]).indexOf(e.id)>-1?'zuständig':''});
+  });
+  var whoSortierung=function(a,b){return (b.kennt-a.kennt)||(b.usual-a.usual)||(b.free-a.free)||a.e.name.localeCompare(b.e.name,'de')};
+  res.ok.sort(whoSortierung);res.no.sort(whoSortierung);
+  return res;
+}
+/* Was ein Klick auf einen Kandidaten im bestehenden Einsatz tut: offen → einsetzen, bisherige Person abwesend (und selbst keine Vertretung) → Vertretung anlegen, sonst ersetzen. Einzige Quelle für Beschriftung und Aktion. */
+function whoArt(sh){
+  var cur=sh.empId?empById(sh.empId):null;
+  return !cur?'einsetzen':(!sh.forId&&absOn(cur.id,sh.date)?'vertretung':'ersetzen');
+}
+var WHO_VERB={einsetzen:'Einsetzen',vertretung:'Als Vertretung',ersetzen:'Ersetzen'};
+/* Markierungen eines „Wer kann?“-Eintrags als Chips: Objektkenntnis, übliche Arbeitszeit, Springer, Rolle am Objekt. */
+function whoTags(x){
+  var t=[];
+  if(x.kennt)t.push('<span class="wk-tag k">kennt das Objekt</span>');
+  if(x.usual)t.push('<span class="wk-tag u">arbeitet üblicherweise zu dieser Zeit</span>');
+  if(x.e.springer&&isCleaner(x.e))t.push('<span class="wk-tag s">Springer</span>');
+  if(x.role)t.push('<span class="wk-tag">'+esc(x.role)+'</span>');
+  return t.join('');
+}
+/* Kandidatenliste und einklappbare „Ausgeschlossen“-Liste. knopf(x) liefert {attr, label, on}: Attribute des Buttons, Aktionstext, gewählt. */
+function whoListe(res,knopf,offen){
+  var list=res.ok.length?'<ul class="wk-list">'+res.ok.map(function(x){
+    var k=knopf(x);
+    return '<li class="wk-item"><button type="button" class="wk-btn" '+k.attr+' data-emp="'+esc(x.e.id)+'"><span class="wk-name">'+esc(x.e.name)+'</span><span class="wk-free num">frei '+fmtH(x.free)+' h</span><span class="wk-act">'+k.label+'</span><span class="wk-tags">'+whoTags(x)+'</span></button></li>';
+  }).join('')+'</ul>':'<p class="muted small" style="margin:0">Niemand verfügbar. Unter „Ausgeschlossen“ steht der Grund.</p>';
+  var excl=res.no.length?'<details class="wk-excl"'+(offen?' open':'')+'><summary>Ausgeschlossen ('+res.no.length+')</summary><ul class="plain small">'+res.no.map(function(x){return '<li><strong>'+esc(x.e.name)+'</strong>: '+esc(x.why.join(', '))+'</li>'}).join('')+'</ul></details>':'';
+  return list+excl;
+}
+function whoHtml(sh){
+  var cur=sh.empId?empById(sh.empId):null,par=sh.forId?state.shifts.find(function(x){return x.id===sh.forId}):null,verb=WHO_VERB[whoArt(sh)];
+  var res=whoCan({site:sh.siteId,days:[sh.date],start:sh.start,end:sh.end,skip:[sh.empId||'',par?par.empId:''].filter(Boolean),fld:!!cur&&!isCleaner(cur)});
+  var liste=whoListe(res,function(){return {attr:'data-act="who-take" data-sid="'+esc(sh.id)+'"',label:verb+' ›'}});
+  return '<section class="wk" aria-label="Wer kann?"><h3>Wer kann?</h3><p class="muted small" style="margin:0 0 6px">'+DAYS[dow(sh.date)]+' '+fmtD(sh.date)+', '+esc(sh.start)+'–'+esc(sh.end)+' ('+fmtH(tmin(sh.end)-tmin(sh.start))+' h). Ein Klick übernimmt die Person in diesen Einsatz.</p>'+liste+'</section>';
+}
+function whoTake(sid,eid){
+  var s=state.shifts.find(function(x){return x.id===sid}),e=empById(eid);if(!s||!e)return;
+  var o=s.empId?empById(s.empId):null,day=DAYS[dow(s.date)]+' '+fmtD(s.date),msg;
+  if(whoArt(s)==='vertretung'){
+    state.shifts.push({id:uid(),siteId:s.siteId,date:s.date,start:s.start,end:s.end,empId:e.id,forId:s.id});
+    msg=e.name+' vertritt '+o.name+' ('+day+').';
+  }else{
+    s.empId=e.id;msg=e.name+' ist eingesetzt ('+day+').';
+  }
+  save();closeModal();render();toast(msg);
+}
+function vtCandidates(pid,siteId,days,a0,b0,excl){
+  var pe=empById(pid),fld=!!pe&&!isCleaner(pe),dur=tmin(b0)-tmin(a0),st=siteById(siteId)||{},seen={},hw={},out=[];
+  if(!fld)substitutes(siteId,days,a0,b0,pid).forEach(function(x){
+    if(excl.indexOf(x.e.id)>-1)return;
+    seen[x.e.id]=1;out.push({e:x.e,label:subLabel(x),ok:true,free:x.free});
+  });
+  state.employees.filter(function(e){return (fld?!isCleaner(e):isCleaner(e))&&e.id!==pid&&excl.indexOf(e.id)<0&&!seen[e.id]}).map(function(e){
+    var k=kapazitaet(e.id,days,dur,hw),z=fld&&(st.field||[]).indexOf(e.id)>-1,kennt=kenntObjekt(e.id,siteId),free=k.frei;
+    var tags=(z?['zust\u00e4ndig']:[]).concat(kennt?['kennt das Objekt']:[]),pre=tags.length?' ('+tags.join(', ')+')':'';
+    var grund=k.abwesenheit?planDetail(k.abwesenheit):k.knapp?(free>0?'nur noch '+fmtH(free)+' h frei':'ausgelastet'):k.ueber48?'\u00fcber 48 h in der Woche':'';
+    return {e:e,ok:k.ok,kennt:kennt,free:free,label:e.name+(grund?pre+' \u2013 '+grund:' ('+tags.concat('noch '+fmtH(free)+' h frei').join(', ')+')')};
+  }).sort(function(a,b){return (b.ok-a.ok)||kenntFrei(a,b)}).forEach(function(c){out.push(c)});
+  return out;
+}
+function vtRender(f){
+  var vb=$('#vtbox');if(!vb||!f)return;
+  var fd=new FormData(f),ids=fd.getAll('emps'),days=fd.getAll('day'),a0=fd.get('start'),b0=fd.get('end'),site=fd.get('site');
+  if(!ids.length||!a0||!b0||tmin(b0)<=tmin(a0)){vb.innerHTML='';return}
+  var tage=days.length?days.slice().sort():[ui.week],out='';
+  ids.forEach(function(id){
+    var e=empById(id);if(!e)return;
+    var cur=fd.get('vt_'+id)||'';
+    out+='<label>Vertreter f\u00fcr '+esc(e.name)+' (optional)<select name="vt_'+id+'"><option value="">keiner</option>'+vtCandidates(id,site,tage,a0,b0,ids).map(function(c){return '<option value="'+c.e.id+'"'+(c.e.id===cur?' selected':'')+'>'+esc(c.label)+'</option>'}).join('')+'</select></label>';
+  });
+  vb.innerHTML=out;
+}
+/* „Wer kann?“ im Dialog „Einsatz hinzufügen“: liest Objekt, Tage und Zeiten aus dem Formular; Klick wählt die Person (Feld emps). */
+function whoNew(f){
+  var box=$('#wkn');if(!box||!f)return;
+  var fd=new FormData(f),days=fd.getAll('day').sort(),a0=fd.get('start'),b0=fd.get('end'),ids=fd.getAll('emps');
+  var keep=box.querySelector('.wk-list'),top=keep?keep.scrollTop:0,fo=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.emp:null;
+  var head='<h3>Wer kann?</h3>';
+  if(!days.length||!a0||!b0||tmin(b0)<=tmin(a0)){
+    box.innerHTML=head+'<p class="muted small" style="margin:0">Wähle Tage und eine gültige Uhrzeit, dann erscheinen hier die möglichen Personen.</p>';
+    return;
+  }
+  var chosen=ids.map(empById).filter(Boolean),fld=chosen.length>0&&chosen.every(function(e){return !isCleaner(e)});
+  var res=whoCan({site:fd.get('site'),days:days,start:a0,end:b0,skip:[],fld:fld});
+  var open=box.querySelector('.wk-excl')&&box.querySelector('.wk-excl').open;
+  var liste=whoListe(res,function(x){var on=ids.indexOf(x.e.id)>-1;return {attr:'data-act="who-pick" aria-pressed="'+on+'"',label:on?'Gewählt ✓':'Wählen ›'}},open);
+  var dn=days.map(function(d){return DAYS[dow(d)]+' '+fmtD(d)}).join(', ');
+  box.innerHTML=head+'<p class="muted small" style="margin:0 0 6px">'+esc(dn)+', '+esc(a0)+'–'+esc(b0)+' ('+fmtH(tmin(b0)-tmin(a0))+' h'+(days.length>1?' je Tag':'')+'). Ein Klick wählt die Person im Formular.</p>'+liste;
+  var nl=box.querySelector('.wk-list');if(nl)nl.scrollTop=top;
+  if(fo){var nb=[].slice.call(box.querySelectorAll('.wk-btn')).filter(function(b){return b.dataset.emp===fo})[0];if(nb)nb.focus()}
+}
+function whoPick(eid){
+  var c=[].slice.call(document.querySelectorAll('#sf input[name="emps"]')).filter(function(x){return x.value===eid})[0];
+  if(!c)return;
+  c.checked=!c.checked;previewNew($('#sf'));
+}
+function previewNew(f){
+  whoNew(f);
+  vtRender(f);
+  var box=$('#prev');if(!box||!f)return;
+  var fd=new FormData(f),a0=fd.get('start'),b0=fd.get('end'),days=fd.getAll('day'),ids=fd.getAll('emps');
+  var clDays=days.filter(function(d){return closedOn(fd.get('site'),d)}),notice=clDays.length?'<li class="bad">Objekt geschlossen am '+clDays.map(function(d){var c=closedOn(fd.get('site'),d);return DAYS[dow(d)]+' '+fmtD(d)+(c.note?' ('+esc(c.note)+')':'')}).join(', ')+'</li>':'';
+  if(!ids.length||!days.length||!a0||!b0||tmin(b0)<=tmin(a0)){box.innerHTML=notice;return}
+  var dur=tmin(b0)-tmin(a0),out='',hw={};
+  ids.forEach(function(id){
+    var e=empById(id);if(!e)return;
+    var k=kapazitaet(id,days,dur,hw),ch=formatZahl(e.monthHours),pr=[],cap=monatsMinuten(e);
+    var clash=days.filter(function(d){return state.shifts.some(function(x){return x.empId===id&&x.date===d&&tmin(x.start)<tmin(b0)&&tmin(x.end)>tmin(a0)})});
+    var gone=days.filter(function(d){return absOn(id,d)});
+    var dn=function(l){return l.map(function(d){return DAYS[dow(d)]}).join(', ')};
+    k.monate.forEach(function(m){
+      var now=cap-m.frei,txt=fmtH(now)+' \u2192 '+fmtH(now+m.noetig)+' von '+ch+' h im '+monatName(m.ym);
+      pr.push(m.knapp?(now>cap?'bereits \u00fcberbucht: ':'w\u00e4re \u00fcberbucht: ')+txt:txt);
+    });
+    k.wochen.forEach(function(w){if(w.ueber)pr.push(fmtH(w.minuten)+' h in der Woche (mehr als 48 h)')});
+    if(clash.length)pr.push('\u00dcberschneidung am '+dn(clash));
+    if(gone.length)pr.push(planDetail(absOn(id,gone[0]))+' ('+dn(gone)+')');
+    out+='<li class="'+(!k.ok||clash.length?'bad':'ok')+'">'+esc(e.name)+': '+pr.join('; ')+'</li>';
+  });
+  box.innerHTML=notice+out;
+}
+function livePrev(ev){if(ev.target&&ev.target.name&&String(ev.target.name).indexOf('vt_')===0)return;var f=ev.target&&ev.target.closest&&ev.target.closest('#sf');if(f&&!f.dataset.id)previewNew(f)}
+function hhmm(m){return p2(Math.floor(m/60))+':'+p2(m%60)}
+function sprAdd(date,startMin,useSiteHours){
+  var vs=state.employees.filter(function(e){return (e.springer||!isCleaner(e))&&!(ui.sprHide&&ui.sprHide[e.id])});
+  var site=null;
+  if(vs.length===1){var pid=vs[0].id;site=state.sites.find(function(x){return (x.staff||[]).indexOf(pid)>-1})||state.sites.find(function(x){return (x.subs||[]).indexOf(pid)>-1})||state.sites.find(function(x){return (x.field||[]).indexOf(pid)>-1})}
+  site=site||state.sites[0];
+  if(!site){toast('Lege zuerst ein Objekt an.');return}
+  if(!cleaners().length){toast('Lege zuerst Reinigungskr\u00e4fte an.');return}
+  var st0=startMin,en0=Math.min(startMin+240,1439),hz=normHours(site.hours)[dow(date)];
+  if(useSiteHours&&hz.start&&hz.end){st0=tmin(hz.start);en0=tmin(hz.end)}
+  if(en0<=st0)en0=Math.min(st0+15,1439);
+  shiftForm({siteId:site.id,date:date,start:hhmm(st0),end:hhmm(en0),empId:'',pre:vs.length===1?[vs[0].id]:[]},true);
+  previewNew($('#sf'));
+}
+function genWeek(gws){
+  var made=0,gaps=0,nohrs=0;
+  state.sites.forEach(function(site){
+    var hrs=normHours(site.hours),team=(site.staff||[]).filter(function(id){return empById(id)});
+    if(!hrs.some(function(h){return h.start&&h.end}))nohrs++;
+    for(var i=0;i<7;i++){
+      var h=hrs[i];if(!h.start||!h.end)continue;
+      var d=addDays(gws,i),absentN=0;if(closedOn(site.id,d))continue;
+      team.forEach(function(eid){
+        if(absOn(eid,d)){absentN++;return}
+        var dup=state.shifts.some(function(x){return x.siteId===site.id&&x.date===d&&x.empId===eid&&x.start===h.start&&x.end===h.end});
+        if(!dup){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:eid});made++}
+      });
+      var needOpen=team.length?absentN:1;
+      var have=state.shifts.filter(function(x){return x.siteId===site.id&&x.date===d&&!x.empId&&x.start===h.start&&x.end===h.end}).length;
+      for(var k=have;k<needOpen;k++){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:''});if(team.length)gaps++;else made++}
+    }
+  });
+  return {made:made,gaps:gaps,nohrs:nohrs};
+}
+function genMsg(r){return (r.made?r.made+(r.made===1?' Einsatz':' Eins\u00e4tze')+' angelegt':'Nichts Neues angelegt')+(r.gaps?'. '+r.gaps+(r.gaps===1?' L\u00fccke':' L\u00fccken')+' wegen Abwesenheit als '+(r.gaps===1?'offener Einsatz':'offene Einsätze'):'')+(r.nohrs?'. '+r.nohrs+(r.nohrs===1?' Objekt hat':' Objekte haben')+' keine Arbeitszeiten':'')}
+function ensureWeek(ws){
+  if(!state.auto)return;
+  var cur=monday(iso(new Date()));
+  if(ws<cur||ws>addDays(cur,182))return;
+  state.autoDone=state.autoDone||{};
+  if(state.autoDone[ws])return;
+  var we=addDays(ws,6);
+  if(state.shifts.some(function(x){return x.date>=ws&&x.date<=we&&(!x.empId||!empById(x.empId)||isCleaner(empById(x.empId)))})){state.autoDone[ws]=1;save();return}
+  var r=genWeek(ws);
+  if(r.made||r.gaps){state.autoDone[ws]=1;save();toast('Woche automatisch aus den Objektdaten bef\u00fcllt: '+genMsg(r))}
+}
+function render(){
+  kenntCacheLeeren();
+  if(ui.tab==='plan'&&state.sites.length&&cleaners().length)ensureWeek(ui.week);
+  renderTabs();
+  $('#view').innerHTML=pageHead()+(ui.tab==='plan'?viewPlan():ui.tab==='emp'?viewEmp():ui.tab==='abs'?viewAbs():ui.tab==='spr'?viewSpr():ui.tab==='site'?viewSite():viewData());
+  refreshOvDlg();
+}
+
+/* ---------- Dialoge ---------- */
+function openModal(html){
+  var m=$('#modal');
+  m.innerHTML='<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';
+  m.hidden=false;
+  var f=m.querySelector('select,input,button.btn');if(f)f.focus();
+}
+function closeModal(){var m=$('#modal');m.hidden=true;m.innerHTML='';if(ui.ovDlg){ui.ovDlg=null;render()}}
+var pending=null;
+function ask(text,yes,label){
+  pending=yes;
+  openModal('<h2>Bitte bestätigen</h2><p>'+esc(text)+'</p><div class="actions-row"><button class="btn danger solid" data-act="yes">'+esc(label||'Ja, löschen')+'</button><button class="btn" data-act="close">Abbrechen</button></div>');
+}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},4500)}
+
+function shiftForm(sh,isNew){
+  var A0=analyze(monday(sh.date));
+  var cur0=sh.empId?empById(sh.empId):null,wf=ui.tab==='spr'||!!(cur0&&!isCleaner(cur0)),pool=wf?state.employees.slice():cleaners();
+  var sites=state.sites.map(function(s){return '<option value="'+s.id+'"'+(s.id===sh.siteId?' selected':'')+'>'+esc(s.name)+'</option>'}).join('');
+  var emps='<option value="">Offen (noch niemand)</option>'+pool.map(function(e){return '<option value="'+e.id+'"'+(e.id===sh.empId?' selected':'')+'>'+esc(e.name)+' ('+formatZahl(e.monthHours)+' h/Monat'+(isCleaner(e)?'':', Außendienst')+')'+(absOn(e.id,sh.date)?' – '+planDetail(absOn(e.id,sh.date)):'')+(freieMinuten(e.id,sh.date)<0?' – überbucht':A0.over.has(e.id)?' – '+A0.gruende[e.id].join(', '):'')+'</option>'}).join('');
+  var st=siteById(sh.siteId)||{};
+  var roleOf=function(id){return (st.staff||[]).indexOf(id)>-1?'staff':(st.subs||[]).indexOf(id)>-1?'sub':((st.field||[]).indexOf(id)>-1?'field':'')};
+  var roleSort=function(l){var w={staff:0,sub:1,field:0,'':2};return l.slice().sort(function(a,b){return (isCleaner(b)-isCleaner(a))||(w[roleOf(a.id)]-w[roleOf(b.id)])})};
+  var dlgIssues='';
+  if(!isNew){
+    var AA=analyze(monday(sh.date)),mine=AA.issues.filter(function(i){return (i.ids&&i.ids.indexOf(sh.id)>-1)||(sh.empId&&i.emp===sh.empId)});
+    var li=mine.map(function(i){return '<li class="'+i.level+'">'+esc(i.dlg||i.text)+'</li>'}).join('');
+    if(!sh.empId)li+='<li class="warn">Offener Einsatz: noch niemand zugewiesen.</li>';
+    var lv=mine.some(function(i){return i.level==='bad'})?'bad':li?'warn':'ok';
+    dlgIssues='<section class="alertbox '+lv+'" role="'+(lv==='ok'?'status':'alert')+'" style="margin-bottom:12px"><strong>'+(lv==='bad'?'Achtung: ':lv==='warn'?'Hinweis: ':'')+(li?'Hinweise zu diesem Einsatz und zur Person':'Keine Konflikte bei diesem Einsatz')+'</strong>'+(li?'<ul class="issues">'+li+'</ul>':'')+'</section>';
+  }
+  var vtBlock='';
+  if(!isNew&&sh.empId&&!sh.forId){
+    var kids=state.shifts.filter(function(x){return x.forId===sh.id}),pe1=empById(sh.empId);
+    var cands=vtCandidates(sh.empId,sh.siteId,[sh.date],sh.start,sh.end,kids.map(function(k){return k.empId}));
+    vtBlock='<fieldset style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:500;margin-bottom:4px">Vertreter für '+esc(pe1?pe1.name:'')+'</legend>'
+      +(kids.length?'<ul class="plain small">'+kids.map(function(k){var ke=empById(k.empId);return '<li>'+esc(ke?ke.name:'?')+' <button type="button" class="btn danger" style="padding:2px 8px;min-height:28px" data-act="del-vt" data-id="'+k.id+'">Entfernen</button></li>'}).join('')+'</ul>':'<p class="muted small" style="margin:0 0 6px">Noch kein Vertreter.</p>')
+      +'<div class="days">'+cands.map(function(c){return '<label'+(c.ok?'':' class="ov"')+'><input type="checkbox" name="vt" value="'+c.e.id+'"> '+esc(c.label)+'</label>'}).join('')+'</div></fieldset>';
+  }
+  if(!isNew&&sh.forId){var pr0=state.shifts.find(function(x){return x.id===sh.forId}),pe0=pr0&&empById(pr0.empId);dlgIssues='<p class="small" style="margin:0 0 12px">Vertretung für <strong>'+esc(pe0?pe0.name:'?')+'</strong></p>'+dlgIssues}
+  var box=function(name,title,skip){return '<fieldset style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:500;margin-bottom:4px">'+title+'</legend><div class="days">'+roleSort(pool.filter(function(e){return e.id!==skip})).map(function(e){var r=roleOf(e.id),hh=geplanteMinutenImMonat(e.id,sh.date.slice(0,7)),ch=formatZahl(e.monthHours),mo=hh>monatsMinuten(e),ov=mo||A0.over.has(e.id),lt=mo?'überbucht: '+fmtH(hh)+' von '+ch+' h im Monat':(ov?A0.gruende[e.id].join(', '):fmtH(hh)+' von '+ch+' h im Monat');return '<label'+(ov?' class="ov"':'')+'><input type="checkbox" name="'+name+'" value="'+e.id+'"'+(name==='emps'&&(sh.pre?sh.pre.indexOf(e.id)>-1:(r==='staff'&&!absOn(e.id,sh.date)))?' checked':'')+'> '+esc(e.name)+(r==='staff'?' <small class="muted">(fest)</small>':r==='sub'?' <small class="muted">(Vertreter)</small>':r==='field'?' <small class="muted">(zuständig)</small>':'')+(isCleaner(e)?'':' <small class="muted">(Außendienst)</small>')+(e.springer?' <small class="muted">(Springer)</small>':'')+(absOn(e.id,sh.date)?' <small class="over">'+absIcon(absOn(e.id,sh.date))+'('+planDetail(absOn(e.id,sh.date))+')</small>':'')+' <small class="'+(ov?'over':'muted')+'">('+lt+')</small></label>'}).join('')+'</div></fieldset>'};
+  var empBox=box('emps',(wf?'Personen':'Reinigungskräfte')+' (mehrere möglich, gleiche Zeiten). Ohne Auswahl entsteht ein offener Einsatz.');
+  var empMore=box('more',(wf?'Weitere Personen':'Weitere Reinigungskräfte')+' mit denselben Zeiten hinzufügen',sh.empId);
+  var alsoBox=(isNew||sh.forId)?'':'<fieldset style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:500;margin-bottom:4px">Zusätzlich an weiteren Tagen anlegen (mit denselben Zeiten und Mitarbeitenden)</legend><div class="days">'+[0,1,2,3,4,5,6].map(function(i){var d=addDays(monday(sh.date),i);return d===sh.date?'':'<label><input type="checkbox" name="also" value="'+d+'"> '+DAYS[i]+' '+fmtD(d)+'</label>'}).join('')+'</div></fieldset>';
+  var when;
+  if(isNew){
+    when='<fieldset style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:500;margin-bottom:4px">Tage</legend><div class="days">'+[0,1,2,3,4,5,6].map(function(i){var d=addDays(ui.week,i);return '<label><input type="checkbox" name="day" value="'+d+'"'+(d===sh.date?' checked':'')+'> '+DAYS[i]+' '+fmtD(d)+'</label>'}).join('')+'</div></fieldset>';
+  }else{
+    when='<label>Datum<input type="date" name="date" value="'+sh.date+'" required></label>';
+  }
+  openModal('<h2>'+(isNew?'Einsatz hinzufügen':'Einsatz bearbeiten')+'</h2>'+(isNew?'<section class="wk" id="wkn" aria-label="Wer kann?"></section>':whoHtml(sh))+dlgIssues+'<form id="sf" data-form="shift" data-id="'+(isNew?'':sh.id)+'"><div class="fields"><label>Objekt<select name="site">'+sites+'</select></label>'+when+'<div class="two"><label>Von<input type="time" name="start" value="'+sh.start+'" step="900" required></label><label>Bis<input type="time" name="end" value="'+sh.end+'" step="900" required></label></div>'+(isNew?empBox+'<ul class="issues" id="prev" aria-live="polite"></ul><div id="vtbox" style="display:grid;gap:12px"></div>':'<label>'+(wf?'Person':'Reinigungskraft')+'<select name="emp">'+emps+'</select></label>'+empMore+vtBlock+alsoBox)+'</div><div class="err" id="err" role="alert"></div><div class="actions-row"><button class="btn primary" type="submit">Speichern</button><button class="btn" type="button" data-act="close">Abbrechen</button>'+(isNew?'':'<span class="spacer"></span><button class="btn danger" type="button" data-act="del-shift" data-id="'+sh.id+'">Löschen</button>')+'</div></form>');
+}
+
+/* ---------- Aktionen ---------- */
+function sampleRng(seed){
+  return function(){
+    seed=(seed+0x6D2B79F5)|0;
+    var t=Math.imul(seed^(seed>>>15),1|seed);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+/* Fiktiver Betrieb mit festem Startwert: 100 Objekte, 150 Mitarbeitende, Einsätze der 8 Vorwochen und der aktuellen Woche.
+   Tage sind Versätze zum Montag der Woche ws (negativ = Vorwochen). Der Plan der festen Mitarbeiter wird nur vergeben, wenn
+   die Person in jedem Kalendermonat ihre Monatsstunden, 10 h am Tag, 48 h in der Woche und 11 h Ruhezeit einhält
+   und sich nichts überschneidet; so bleiben auch automatisch befüllte Folgewochen konfliktfrei. */
+function sampleSpec(ws){
+  ws=ws||ui.week;
+  var rnd=sampleRng(20260101),i,j,k,d;
+  var pick=function(a){return a[Math.floor(rnd()*a.length)]};
+  var shuffle=function(a){a=a.slice();for(var x=a.length-1;x>0;x--){var y=Math.floor(rnd()*(x+1)),t=a[x];a[x]=a[y];a[y]=t}return a};
+  var VOR=['Aylin','Bernd','Chiara','Dario','Elena','Farid','Greta','Hakan','Irina','Jana','Kemal','Lukas','Marta','Nils','Olga','Pavel','Rosa','Sven','Tamara','Uwe','Vera','Walid','Yara','Zoran','Amelie','Boris','Carla','Dennis','Emre','Fiona','Goran','Hanna','Ilias','Jelena','Karim','Laura','Milan','Nadia','Oskar','Petra','Rafael','Silke','Tobias','Ulla','Viktor','Wanda','Xenia','Yusuf','Zofia','Leon'];
+  var LET='ABCDEFGHJKLMNPRSTWZ',seen={};
+  var newName=function(){var n;do{n=pick(VOR)+' '+LET.charAt(Math.floor(rnd()*LET.length))+'.'}while(seen[n]);seen[n]=1;return n};
+
+  /* Mitarbeitende: 140 Reinigungskräfte (56 Minijob, 63 Teilzeit, 21 Vollzeit; 12 Springer) und 10 Außendienst */
+  var clean=[];
+  for(i=0;i<140;i++){
+    var grp=i<56?0:i<119?1:2,spr=(i>=56&&i<62)||(i>=119&&i<125);
+    clean.push({name:newName(),spr:spr,h:spr?100+5*Math.floor(rnd()*5):grp===0?pick([36,40,40,43.5]):grp===1?60+5*Math.floor(rnd()*13):pick([165,169,173.5])});
+  }
+  clean=shuffle(clean);
+  var adNames=[],emps=clean.map(function(c){return c.spr?[c.name,c.h,'spr']:[c.name,c.h]});
+  for(i=0;i<10;i++){adNames.push(newName());emps.push([adNames[i],pick([173.5,173.5,130,86.5]),'ad'])}
+
+  /* Kalendermonate mit Anzahl je Wochentag, damit die Monatsstunden im ungünstigsten Monat reichen */
+  var yms=[],mc={},y0=Number(addDays(ws,-63).slice(0,4)),m0=Number(addDays(ws,-63).slice(5,7))-1,ymOf=function(kk){return addDays(ws,kk).slice(0,7)};
+  for(i=0;i<14;i++){
+    var yy=y0+Math.floor((m0+i)/12),mm=(m0+i)%12,ym=yy+'-'+p2(mm+1),n=new Date(yy,mm+1,0).getDate(),c=[0,0,0,0,0,0,0];
+    for(d=1;d<=n;d++)c[dow(ym+'-'+p2(d))]++;
+    yms.push(ym);mc[ym]=c;
+  }
+  var people={};
+  clean.forEach(function(c){people[c.name]={name:c.name,spr:c.spr,cap:c.h*60,pat:[[],[],[],[],[],[],[]],extra:{},used:0,days:{}}});
+  var span=function(p){return p.pat.map(function(l){return l.reduce(function(t,iv){return t+iv[1]-iv[0]},0)})};
+  var monthLoad=function(p,ym,add,dur){var s=span(p),t=0;for(var x=0;x<7;x++)t+=(s[x]+(add.indexOf(x)>-1?dur:0))*mc[ym][x];return t};
+  var monthsOk=function(p,add,dur){for(var x=0;x<yms.length;x++)if(monthLoad(p,yms[x],add,dur)+(p.extra[yms[x]]||0)>p.cap)return false;return true};
+  var fitsPat=function(p,days,s,e){
+    var x,y,tot,pat=p.pat;
+    for(x=0;x<days.length;x++){
+      d=days[x];tot=e-s;
+      for(y=0;y<pat[d].length;y++){if(s<pat[d][y][1]&&pat[d][y][0]<e)return false;tot+=pat[d][y][1]-pat[d][y][0]}
+      if(tot>600)return false;
+      var pv=pat[(d+6)%7],nx=pat[(d+1)%7];
+      for(y=0;y<pv.length;y++)if(s+1440-pv[y][1]<660)return false;
+      for(y=0;y<nx.length;y++)if(nx[y][0]+1440-e<660)return false;
+    }
+    var wk=(e-s)*days.length;span(p).forEach(function(t){wk+=t});
+    return wk<=2880&&monthsOk(p,days,e-s);
+  };
+
+  /* Objekte: Art, Arbeitszeiten, Adresse */
+  var TYPES=[
+    ['Büro',25,[['17:00','19:00',[0,1,2,3,4]],['18:00','20:30',[0,2,4]],['17:30','19:30',[1,3]]],'Betriebsausflug'],
+    ['Praxis',20,[['06:00','08:30',[0,1,2,3,4]],['19:00','21:00',[0,1,3]],['18:30','20:30',[0,1,2,3]]],'Fortbildung Praxisteam'],
+    ['Kita',15,[['15:30','18:00',[0,1,2,3,4]],['16:00','18:30',[0,2,4]]],'Kita-Schließtag'],
+    ['Schule',10,[['13:00','16:30',[0,1,2,3,4]],['15:00','18:00',[0,1,2,3,4]],['14:00','17:00',[1,3]]],'Ferien'],
+    ['Treppenhaus',20,[['08:00','10:00',[1,4]],['09:00','11:00',[0,3]],['14:00','17:00',[2]]],'Hausverwaltung geschlossen'],
+    ['Gewerbe',10,[['05:00','07:30',[0,1,2,3,4]],['19:00','21:30',[0,2,4]],['20:00','22:00',[0,1,2,3,4]]],'Betriebsferien']
+  ];
+  var STEM=['Linden','Eichen','Birken','Ahorn','Buchen','Tannen','Rosen','Mühl','Berg','Wiesen','Bahnhof','Schul','Kirch','Garten','Markt','Hafen','Wald','Feld','Burg','Park'];
+  var streets=[];STEM.forEach(function(t){['straße','weg','platz','allee','gasse'].forEach(function(u){streets.push(t+u)})});
+  streets=shuffle(streets);
+  var sites=[];
+  TYPES.forEach(function(t){for(i=0;i<t[1];i++)sites.push({type:t[0],v:pick(t[2]),note:t[3]})});
+  sites=shuffle(sites);
+  sites.forEach(function(st,ix){
+    var str=streets[ix];
+    st.n=st.type+' '+str;st.a=str+' '+(1+Math.floor(rnd()*60))+', 12345 Musterstadt';
+    st.s=hmin(st.v[0]);st.e=hmin(st.v[1]);st.days=st.v[2];st.cl=[];st.staff=[];st.subs=[];
+    st.field=[adNames[ix%adNames.length]];
+    st.week=(st.e-st.s)*st.days.length;
+  });
+  function hmin(t){var a=t.split(':');return Number(a[0])*60+Number(a[1])}
+  /* einige Schließtage: zwei in der aktuellen Woche, drei in den Vorwochen, drei später */
+  var CL=[[2,3],[1,1],[-26,-22],[-40,-40],[-12,-11],[10,14],[17,17],[24,28]];
+  shuffle(sites).slice(0,CL.length).forEach(function(st,ix){st.cl.push([CL[ix][0],CL[ix][1],st.note])});
+  var closed=function(st,kk){return st.cl.some(function(c){return c[0]<=kk&&kk<=c[1]})};
+
+  /* Feste Mitarbeiter: 1–3 Reinigungskräfte je Objekt (Springer bleiben für Vertretungen frei) */
+  var regular=clean.filter(function(c){return !c.spr}).map(function(c){return people[c.name]});
+  sites.slice().sort(function(a,b){return b.week-a.week}).forEach(function(st){
+    var want=rnd()<0.6?1:rnd()<0.75?2:3;
+    while(st.staff.length<want){
+      var cand=regular.filter(function(p){return st.staff.indexOf(p.name)<0&&fitsPat(p,st.days,st.s,st.e)});
+      if(!cand.length)break;
+      var best=null,bs=0;
+      cand.forEach(function(p){var sc=p.used/p.cap+0.3*rnd();if(best===null||sc<bs){best=p;bs=sc}});
+      st.days.forEach(function(x){best.pat[x].push([st.s,st.e])});
+      best.used+=st.week;st.staff.push(best.name);
+    }
+  });
+
+  /* Vertreter: 1–3 je Objekt, bevorzugt Springer */
+  var sprs=clean.filter(function(c){return c.spr}).map(function(c){return c.name}),others=regular.map(function(p){return p.name});
+  sites.forEach(function(st){
+    var n=rnd()<0.4?1:rnd()<0.67?2:3;
+    while(st.subs.length<n){
+      var nm=(st.subs.length===0&&rnd()<0.6)?pick(sprs):pick(others.concat(sprs));
+      if(st.staff.indexOf(nm)<0&&st.subs.indexOf(nm)<0)st.subs.push(nm);
+    }
+  });
+
+  /* Einsätze: 8 Vorwochen und aktuelle Woche mit den festen Mitarbeitern, ohne Schließtage */
+  var sh=[],byEmp={};
+  var reg=function(nm,kk,s,e){var m=byEmp[nm]=byEmp[nm]||{};(m[kk]=m[kk]||[]).push([s,e])};
+  var dayOf=function(nm,kk){return (byEmp[nm]&&byEmp[nm][kk])||[]};
+  sites.forEach(function(st){
+    for(var w=-8;w<=0;w++)st.days.forEach(function(x){
+      var kk=7*w+x;if(closed(st,kk))return;
+      st.staff.forEach(function(nm){sh.push([st.n,kk,nm,st.v[0],st.v[1]]);reg(nm,kk,st.s,st.e)});
+    });
+  });
+  var absSpec=[],absBy={};
+  var absent=function(nm,kk){var l=absBy[nm]||[];for(var x=0;x<l.length;x++)if(l[x][0]<=kk&&kk<=l[x][1])return true;return false};
+  var addAbs=function(nm,type,f,t){absSpec.push([nm,type,f,t]);(absBy[nm]=absBy[nm]||[]).push([f,t])};
+  var absFree=function(nm,f,t){return !(absBy[nm]||[]).some(function(a){return a[0]<=t&&f<=a[1]})};
+  var fitsDated=function(nm,kk,s,e){
+    var p=people[nm],x,l=dayOf(nm,kk),tot=e-s;
+    if(!p||absent(nm,kk))return false;
+    for(x=0;x<l.length;x++){if(s<l[x][1]&&l[x][0]<e)return false;tot+=l[x][1]-l[x][0]}
+    if(tot>600)return false;
+    l=dayOf(nm,kk-1);for(x=0;x<l.length;x++)if(s+1440-l[x][1]<660)return false;
+    l=dayOf(nm,kk+1);for(x=0;x<l.length;x++)if(l[x][0]+1440-e<660)return false;
+    var w0=Math.floor(kk/7)*7,wk=e-s;
+    for(x=0;x<7;x++)dayOf(nm,w0+x).forEach(function(iv){wk+=iv[1]-iv[0]});
+    var ym=ymOf(kk);
+    return wk<=2880&&monthLoad(p,ym,[],0)+(p.extra[ym]||0)+(e-s)<=p.cap;
+  };
+  var takeOver=function(st,kk,s,e,not,anySpr){
+    var subs=st.subs.filter(function(nm){return sprs.indexOf(nm)>-1}).concat(st.subs.filter(function(nm){return sprs.indexOf(nm)<0}));
+    if(anySpr)subs=subs.concat(sprs.filter(function(nm){return subs.indexOf(nm)<0}));
+    for(var x=0;x<subs.length;x++){
+      if(subs[x]!==not&&fitsDated(subs[x],kk,s,e)){var ym=ymOf(kk);people[subs[x]].extra[ym]=(people[subs[x]].extra[ym]||0)+e-s;reg(subs[x],kk,s,e);return subs[x]}
+    }
+    return '';
+  };
+  var siteBy={};sites.forEach(function(st){siteBy[st.n]=st});
+
+  /* Abwesenheiten (relativ zur Woche ws): aktuelle Woche 12 Urlaub (2 davon Außendienst) und 8 krank,
+     dazu weitere in den 8 Vor- und 8 Folgewochen und einige sich überschneidende Einträge derselben Person */
+  var regNames=shuffle(regular.map(function(p){return p.name}));
+  var cnt=function(nm,f,t){var c=0;for(var x=Math.max(f,0);x<=Math.min(t,6);x++)c+=dayOf(nm,x).length;return c};
+  var usedNow={},lenK=function(){return 1+Math.floor(rnd()*10)},lenU=function(){return pick([5,7,7,10,14,14,21])};
+  var nowAbs=function(type,len,ad){
+    var cand=ad?adNames:regNames;
+    for(var tries=0;tries<30;tries++){
+      var f=Math.floor(rnd()*(type==='krank'?8:13))-(type==='krank'?2:7),l=Math.max(len(),-f+1),t=f+l-1;
+      for(var x=0;x<cand.length;x++){
+        var nm=cand[x];
+        if(!usedNow[nm]&&(ad||cnt(nm,f,t)>=1)){usedNow[nm]=1;addAbs(nm,type,f,t);return}
+      }
+    }
+  };
+  for(i=0;i<8;i++)nowAbs('krank',lenK,false);
+  for(i=0;i<12;i++)nowAbs('urlaub',lenU,i>=10);
+  var allNames=shuffle(emps.map(function(q){return q[0]})),others=[];
+  var spread=function(type,len,lo,hi,n){
+    for(var x=0;x<n;x++){
+      var l=len(),f=lo+Math.floor(rnd()*(hi-lo-l+2)),t=f+l-1,nm=pick(allNames);
+      if(!usedNow[nm]&&absFree(nm,f,t)){addAbs(nm,type,f,t);others.push([nm,type,f,t])}
+    }
+  };
+  spread('urlaub',lenU,-56,-1,28);spread('krank',lenK,-56,-1,22);
+  spread('urlaub',lenU,7,62,28);spread('krank',lenK,7,62,14);
+  /* Überschneidungen: ein Krankheitseintrag mitten im Urlaub oder ein zweiter Urlaub, der den ersten verlängert */
+  shuffle(others.filter(function(a){return a[1]==='urlaub'})).slice(0,8).forEach(function(a,ix){
+    var len=2+Math.floor(rnd()*4),f=a[2]+1+Math.floor(rnd()*(a[3]-a[2])),t=f+len-1;
+    if(a[3]<0&&t>-1)t=-1;
+    if(a[3]>=7&&t>62)t=62;
+    if(f>t)return;
+    addAbs(a[0],ix%2?'urlaub':'krank',f,t);
+  });
+
+  /* Einsätze von Abwesenden: in der aktuellen Woche bleiben 8 unvertreten (Konflikt „Einsatz trotz Abwesenheit“),
+     sonst übernimmt ein Vertreter oder der Einsatz wird offen */
+  var vt=[],hit=sh.filter(function(q){return q[2]&&absent(q[2],q[1])});
+  var nowHit=shuffle(hit.filter(function(q){return q[1]>=0})),keep=nowHit.slice(0,8),offen=nowHit.slice(8,11);
+  offen.forEach(function(q){q[2]=''});
+  hit.forEach(function(q){
+    if(keep.indexOf(q)>-1||offen.indexOf(q)>-1)return;
+    var sub=takeOver(siteBy[q[0]],q[1],hmin(q[3]),hmin(q[4]),q[2],true);
+    if(sub)vt.push([q[0],q[1],q[2],q[3],q[4],sub]);else q[2]='';
+  });
+
+  /* Abweichungen in den Vorwochen: ein Vertreter übernimmt, damit Vertretungen und übliche Zeiten entstehen */
+  var past=[];sh.forEach(function(q,ix){if(q[1]<0&&q[2]&&!absent(q[2],q[1]))past.push(ix)});
+  shuffle(past).slice(0,40).forEach(function(ix){
+    var q=sh[ix],st=siteBy[q[0]],sub=takeOver(st,q[1],hmin(q[3]),hmin(q[4]),q[2]);
+    if(sub)q[2]=sub;
+  });
+  /* zwei weitere Stellen ohne Besetzung */
+  shuffle(sh.filter(function(q){return q[1]>=1&&q[1]<=6&&q[2]&&!absent(q[2],q[1])})).slice(0,2).forEach(function(q){q[2]=''});
+  /* Objektkenntnis von Hand: bei jedem achten Objekt ein Vertreter, manchmal eine weitere Person; zuletzt gezogen, damit die übrigen Beispieldaten gleich bleiben */
+  sites.forEach(function(st,ix){
+    st.known=[];
+    if(ix%8!==3)return;
+    st.known.push(st.subs[0]);
+    if(rnd()<0.5){var alle=regular.map(function(p){return p.name}).concat(sprs),more=alle[Math.floor(rnd()*alle.length)];if(st.staff.indexOf(more)<0&&st.known.indexOf(more)<0)st.known.push(more)}
+  });
+  return {
+    emps:emps,
+    sites:sites.map(function(st){return {n:st.n,a:st.a,h:st.v,staff:st.staff,subs:st.subs,field:st.field,known:st.known,cl:st.cl}}),
+    shifts:sh,vt:vt,abs:absSpec
+  };
+}
+function sampleMerge(){
+  var ws=ui.week,sp=sampleSpec(ws),r={emps:0,sites:0,shifts:0,vt:0,abs:0,cl:0,fill:0};
+  var lc=function(x){return String(x||'').trim().toLowerCase()};
+  var eBy=function(n){return state.employees.find(function(e){return lc(e.name)===lc(n)})};
+  var sBy=function(n){return state.sites.find(function(x){return lc(x.name)===lc(n)})};
+  var ids=function(names){return names.map(eBy).filter(Boolean).map(function(e){return e.id})};
+  sp.emps.forEach(function(q){
+    var e=eBy(q[0]);
+    if(!e){state.employees.push({id:uid(),name:q[0],monthHours:normMonatsstunden(q[1]),role:q[2]==='ad'?'aussendienst':'reinigung',springer:q[2]==='spr'});r.emps++}
+    else if(q[2]==='spr'&&e.springer===undefined&&isCleaner(e)){e.springer=true;r.fill++}
+  });
+  sp.sites.forEach(function(q){
+    var st=sBy(q.n),isNew=!st;
+    if(!st){st={id:uid(),name:q.n,address:q.a,note:'Beispiel',staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()};state.sites.push(st);r.sites++}
+    else if(!st.address){st.address=q.a;r.fill++}
+    if(!normHours(st.hours).some(function(h){return h.start&&h.end})){var o=normHours();q.h[2].forEach(function(i){o[i]={start:q.h[0],end:q.h[1]}});st.hours=o;if(!isNew)r.fill++}
+    [['staff',q.staff],['subs',q.subs],['field',q.field]].forEach(function(l){
+      if(!(st[l[0]]||[]).length){st[l[0]]=ids(l[1]).filter(function(id){return l[0]==='staff'||(st.staff||[]).indexOf(id)<0});if(!isNew&&st[l[0]].length)r.fill++}
+    });
+    if(!(st.known||[]).length){st.known=ids(q.known||[]);if(!isNew&&st.known.length)r.fill++}
+    st.closures=st.closures||[];
+    q.cl.forEach(function(c){var f=addDays(ws,c[0]),t=addDays(ws,c[1]);if(!st.closures.some(function(x){return x.from<=t&&x.to>=f})){st.closures.push({id:uid(),from:f,to:t,note:c[2]});r.cl++}});
+  });
+  var have={};
+  var key=function(x){return x.siteId+'|'+x.date+'|'+x.empId+'|'+x.start+'|'+x.end};
+  state.shifts.forEach(function(x){if(!x.forId)have[key(x)]=1});
+  sp.shifts.forEach(function(q){
+    var st=sBy(q[0]),e=q[2]?eBy(q[2]):null;if(!st||(q[2]&&!e))return;
+    var d=addDays(ws,q[1]),eid=e?e.id:'',sx={id:uid(),siteId:st.id,date:d,start:q[3],end:q[4],empId:eid};
+    if(have[key(sx)])return;
+    have[key(sx)]=1;state.shifts.push(sx);r.shifts++;
+  });
+  sp.vt.forEach(function(q){
+    var st=sBy(q[0]),e=eBy(q[2]),v=eBy(q[5]);if(!st||!e||!v)return;
+    var d=addDays(ws,q[1]),par=state.shifts.find(function(x){return !x.forId&&x.siteId===st.id&&x.date===d&&x.empId===e.id&&x.start===q[3]&&x.end===q[4]});
+    if(!par||state.shifts.some(function(x){return x.forId===par.id&&x.empId===v.id}))return;
+    state.shifts.push({id:uid(),siteId:st.id,date:d,start:q[3],end:q[4],empId:v.id,forId:par.id});r.vt++;
+  });
+  sp.abs.forEach(function(q){
+    var e=eBy(q[0]);if(!e)return;
+    var f=addDays(ws,q[2]),t=addDays(ws,q[3]);
+    if(state.absences.some(function(x){return x.empId===e.id&&x.type===q[1]&&x.from===f&&x.to===t}))return;
+    state.absences.push({id:uid(),empId:e.id,type:q[1],from:f,to:t});r.abs++;
+  });
+  return r;
+}
+function sampleAdd(){
+  var r=sampleMerge(),n=r.emps+r.sites+r.shifts+r.vt+r.abs+r.cl+r.fill;
+  ui.tab='plan';save();render();
+  toast(n?'Testdaten ergänzt: '+r.emps+' Mitarbeitende, '+r.sites+' Objekte, '+(r.shifts+r.vt)+' Einsätze, '+r.abs+' Abwesenheiten, '+r.cl+' Schließtage'+(r.fill?', '+r.fill+' leere Felder gefüllt':'')+'. Vorhandenes blieb unverändert.':'Alle Testdaten sind schon vorhanden. Nichts geändert.');
+}
+function sample(){
+  state.employees=[];state.sites=[];state.shifts=[];state.absences=[];state.autoDone={};
+  sampleMerge();
+  ui.tab='plan';save();render();toast('Beispieldaten geladen. Sie enthalten einige offene Einsätze und Abwesenheiten.');
+}
+
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-act]');if(!el)return;
+  var a=el.dataset.act;
+  if(a==='tab'){ui.tab=el.dataset.tab;render()}
+  else if(a==='wk'){ui.week=addDays(ui.week,Number(el.dataset.n));render()}
+  else if(a==='today'){ui.week=monday(iso(new Date()));render()}
+  else if(a==='sample'||a==='sample-merge'){sampleAdd()}
+  else if(a==='add'){var hs=siteById(el.dataset.site),hz0=hs?normHours(hs.hours)[dow(el.dataset.date)]:null,okh=hz0&&hz0.start&&hz0.end;shiftForm({siteId:el.dataset.site,date:el.dataset.date,start:okh?hz0.start:'08:00',end:okh?hz0.end:'12:00',empId:'',pre:el.dataset.pre===undefined?undefined:(el.dataset.pre==='-'?[]:el.dataset.pre.split(','))},true);previewNew($('#sf'))}
+  else if(a==='edit'){var s=state.shifts.find(function(x){return x.id===el.dataset.id});if(s)shiftForm(s,false)}
+  else if(a==='close'){closeModal();pending=null;pendingAbs=null}
+  else if(a==='yes'){var f=pending;pending=null;closeModal();if(f)f()}
+  else if(a==='site-open')openOvDlg('site',el.dataset.id);
+  else if(a==='team-open')openOvDlg('emp',el.dataset.id);
+  else if(a==='ov-role'){setzeRolle(el.dataset.site,el.dataset.emp,el.dataset.role,el.dataset.on==='1');save();render()}
+  else if(a==='ov-kennt'){setzeKennt(el.dataset.site,el.dataset.emp,el.dataset.on==='1');save();render()}
+  else if(a==='del-closure'){var sc=siteById(el.dataset.site);if(sc){sc.closures=(sc.closures||[]).filter(function(x){return x.id!==el.dataset.id});save();render();toast('Schließtag entfernt')}}
+  else if(a==='del-vt'){var kv=state.shifts.find(function(x){return x.id===el.dataset.id});var pv=kv&&state.shifts.find(function(x){return x.id===kv.forId});state.shifts=state.shifts.filter(function(x){return x.id!==el.dataset.id});save();render();if(pv)shiftForm(pv,false);toast('Vertreter entfernt')}
+  else if(a==='del-shift'){state.shifts=state.shifts.filter(function(x){return x.id!==el.dataset.id&&x.forId!==el.dataset.id});save();closeModal();render();toast('Einsatz gelöscht')}
+  else if(a==='del-emp'){var e=empById(el.dataset.id);var n=state.shifts.filter(function(x){return x.empId===e.id}).length;ask('„'+e.name+'“ löschen? '+(n?n+' Einsätze werden zu offenen Einsätzen.':''),function(){state.shifts=state.shifts.filter(function(x){return !(x.forId&&x.empId===e.id)});state.shifts.forEach(function(x){if(x.empId===e.id)x.empId=''});state.absences=state.absences.filter(function(x){return x.empId!==e.id});state.sites.forEach(function(x){x.staff=(x.staff||[]).filter(function(i){return i!==e.id});x.subs=(x.subs||[]).filter(function(i){return i!==e.id});x.field=(x.field||[]).filter(function(i){return i!==e.id});x.known=(x.known||[]).filter(function(i){return i!==e.id})});state.employees=state.employees.filter(function(x){return x.id!==e.id});save();render();toast('Gelöscht')})}
+  else if(a==='del-site'){var si=siteById(el.dataset.id);var m=state.shifts.filter(function(x){return x.siteId===si.id}).length;ask('Objekt „'+si.name+'“ löschen? '+(m?m+' Einsätze an diesem Objekt werden ebenfalls gelöscht.':''),function(){state.shifts=state.shifts.filter(function(x){return x.siteId!==si.id});state.sites=state.sites.filter(function(x){return x.id!==si.id});save();render();toast('Gelöscht')})}
+  else if(a==='abs-merge'||a==='abs-keep'){
+    var pa=pendingAbs;pendingAbs=null;
+    if(!pa){closeModal();return}
+    absInsert(pa.cand,pa.isEdit);
+    var mc=0;
+    if(a==='abs-merge')mc=applyMerge(planMerge(state.absences.filter(function(x){return x.empId===pa.cand.empId})));
+    save();closeModal();render();
+    toast(a==='abs-merge'?(mc?mc+(mc===1?' Eintrag':' Einträge')+' zusammengelegt.':'Abwesenheit gespeichert.'):'Getrennt gespeichert. Die Überschneidung bleibt bestehen.');
+  }
+  else if(a==='abs-sync'){syncDialog()}
+  else if(a==='abs-sync-do'){
+    var unb=$('#unab')&&$('#unab').checked,ch=0;
+    state.absences.filter(function(x){return !x.auto&&x.parts&&x.parts.some(function(p){return p.k==='schliess'})}).forEach(function(x){
+      var rm=function(p){return p.k==='schliess'&&(unb||!validPart(p,x.empId))};
+      if(x.parts.some(rm)){rebuildWithout(x,rm);ch++}
+    });
+    var sp=syncClosures();
+    save();closeModal();render();
+    toast('Abgleich abgeschlossen: '+sp.add.length+' angelegt, '+sp.remove.length+' entfernt'+(ch?', '+ch+(ch===1?' zusammengelegter Eintrag':' zusammengelegte Einträge')+' neu gebildet':'')+'.');
+  }
+  else if(a==='abs-merge-all'){
+    var cls2=planMerge(state.absences.slice());
+    if(!cls2.length){toast('Keine Überschneidungen vorhanden.');return}
+    pending=function(){var n=applyMerge(planMerge(state.absences.slice()));save();render();toast(n+(n===1?' Eintrag':' Einträge')+' zusammengelegt.')};
+    openModal('<h2>Überschneidungen zusammenlegen</h2><p>Pro Überschneidung gewinnt der längste Zeitraum. Der zusammengelegte Eintrag deckt alle betroffenen Tage ab.</p><ul class="plain small">'+cls2.map(clusterHtml).join('')+'</ul><div class="actions-row"><button class="btn primary" data-act="yes">Zusammenlegen</button><button class="btn" data-act="close">Abbrechen</button></div>');
+  }
+  else if(a==='edit-abs'){var eab=state.absences.find(function(x){return x.id===el.dataset.id});if(eab)absForm(eab)}
+  else if(a==='del-abs'){state.absences=state.absences.filter(function(x){return x.id!==el.dataset.id});save();closeModal();render();toast('Eintrag gelöscht')}
+  else if(a==='purge-abs'){
+    var cd=new Date();cd.setMonth(cd.getMonth()-6);var cut=iso(cd);
+    var old=state.absences.filter(function(x){return x.to<cut}).length;
+    if(!old){toast('Nichts zu löschen');return}
+    ask(old+(old===1?' Eintrag':' Einträge')+' löschen, die vor dem '+fmtD(cut)+cut.slice(0,4)+' endeten?',function(){state.absences=state.absences.filter(function(x){return x.to>=cut});save();render();toast('Gelöscht')});
+  }
+  else if(a==='who-take')whoTake(el.dataset.sid,el.dataset.emp);
+  else if(a==='who-pick')whoPick(el.dataset.emp);
+  else if(a==='grid'){
+    var rc=el.getBoundingClientRect(),mm=Math.round((((ev.clientY-rc.top)/Number(el.dataset.hp))*60+Number(el.dataset.h0)*60)/15)*15;
+    if(!isFinite(mm))mm=8*60;
+    sprAdd(el.dataset.date,Math.max(0,Math.min(mm,23*60+45)),false);
+  }
+  else if(a==='spr-view'){ui.sprView=el.dataset.v==='cal'?'cal':'plan';render()}
+  else if(a==='spr-add'){var td0=iso(new Date());sprAdd(td0>=ui.week&&td0<=addDays(ui.week,6)?td0:ui.week,8*60,true)}
+  else if(a==='hours-mf'){var s6=siteById(el.dataset.id);if(s6){s6.hours=normHours(s6.hours);var mo=s6.hours[0];if(!mo.start||!mo.end){toast('Trage zuerst die Zeiten f\u00fcr Montag ein');return}for(var q=1;q<5;q++)s6.hours[q]={start:mo.start,end:mo.end};save();render();toast('Auf Mo\u2013Fr kopiert')}}
+  else if(a==='genweek'){var r=genWeek(ui.week);if(r.made||r.gaps){state.autoDone=state.autoDone||{};state.autoDone[ui.week]=1}save();render();toast(genMsg(r))}
+  else if(a==='copyweek'){
+    var ws=ui.week,we=addDays(ws,6),c=0;
+    var map={},inW=state.shifts.filter(function(s){return s.date>=ws&&s.date<=we});
+    inW.filter(function(s){return !s.forId}).forEach(function(s){
+      var d=addDays(s.date,7);
+      var ex=state.shifts.find(function(x){return !x.forId&&x.date===d&&x.siteId===s.siteId&&x.empId===s.empId&&x.start===s.start&&x.end===s.end});
+      if(ex){map[s.id]=ex.id;return}
+      var nid=uid();map[s.id]=nid;state.shifts.push({id:nid,siteId:s.siteId,date:d,start:s.start,end:s.end,empId:s.empId});c++;
+    });
+    inW.filter(function(s){return s.forId&&map[s.forId]}).forEach(function(s){
+      var dup=state.shifts.some(function(x){return x.forId===map[s.forId]&&x.empId===s.empId});
+      if(!dup){state.shifts.push({id:uid(),siteId:s.siteId,date:addDays(s.date,7),start:s.start,end:s.end,empId:s.empId,forId:map[s.forId]});c++}
+    });
+    save();toast(c?c+' Einsätze in die nächste Woche kopiert':'Nichts zu kopieren');
+  }
+  else if(a==='copy'){
+    var ta=$('#bk');
+    var done=function(){toast('Sicherung kopiert')};
+    var fb=function(){ta.removeAttribute('readonly');ta.select();try{document.execCommand('copy');done()}catch(e){toast('Bitte Text markieren und manuell kopieren')}ta.setAttribute('readonly','')};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(done,fb)}else fb();
+  }
+  else if(a==='import'){
+    var txt=$('#imp').value.trim(),o;
+    try{o=JSON.parse(txt)}catch(e){toast('Das ist keine gültige Sicherung');return}
+    if(!o||!Array.isArray(o.employees)||!Array.isArray(o.sites)||!Array.isArray(o.shifts)){toast('Sicherung hat das falsche Format');return}
+    ask('Alle aktuellen Daten durch die Sicherung ersetzen?',function(){
+      var str=function(v,n){return String(v==null?'':v).slice(0,n)};
+      state={
+        employees:o.employees.map(function(e){return {id:str(e.id,20)||uid(),name:str(e.name,40),role:e.role==='aussendienst'?'aussendienst':'reinigung',springer:!!e.springer&&e.role!=='aussendienst',monthHours:normMonthHours({monthHours:e.monthHours,hours:e.hours})}}),
+        sites:o.sites.map(function(s){return {id:str(s.id,20)||uid(),name:str(s.name,60),note:str(s.note,120),address:str(s.address,120),closeLeave:s.closeLeave!==false,closures:(Array.isArray(s.closures)?s.closures:[]).filter(function(c){return /^\d{4}-\d{2}-\d{2}$/.test(c.from)&&/^\d{4}-\d{2}-\d{2}$/.test(c.to)&&c.from<=c.to}).map(function(c){return {id:str(c.id,20)||uid(),from:c.from,to:c.to,note:str(c.note,60)}}),hours:normHours(s.hours),field:Array.isArray(s.field)?s.field.map(function(x){return str(x,20)}):[],staff:Array.isArray(s.staff)?s.staff.map(function(x){return str(x,20)}):[],subs:Array.isArray(s.subs)?s.subs.map(function(x){return str(x,20)}):[],known:Array.isArray(s.known)?s.known.map(function(x){return str(x,20)}):[]}}),
+        auto:o.auto!==false,hideSick:!!o.hideSick,autoDone:{},
+        absences:(Array.isArray(o.absences)?o.absences:[]).filter(function(a){return /^\d{4}-\d{2}-\d{2}$/.test(a.from)&&/^\d{4}-\d{2}-\d{2}$/.test(a.to)}).map(function(a){return {id:str(a.id,20)||uid(),empId:str(a.empId,20),type:a.type==='krank'?'krank':'urlaub',from:a.from,to:a.to,auto:a.auto?true:undefined,kind:a.kind==='schliess'?'schliess':undefined,siteId:(a.auto||a.kind==='schliess')&&a.siteId?str(a.siteId,20):undefined,closureId:a.auto?str(a.closureId,20):undefined,parts:Array.isArray(a.parts)?a.parts.map(function(p){return {k:p.k==='krank'?'krank':p.k==='schliess'?'schliess':'urlaub',from:str(p.from,10),to:str(p.to,10),site:str(p.site,20),closure:str(p.closure,20)}}).filter(function(p){return /^\d{4}-\d{2}-\d{2}$/.test(p.from)&&/^\d{4}-\d{2}-\d{2}$/.test(p.to)}):undefined}}),
+        shifts:o.shifts.filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s.date)&&/^\d{2}:\d{2}$/.test(s.start)&&/^\d{2}:\d{2}$/.test(s.end)}).map(function(s){return {id:str(s.id,20)||uid(),siteId:str(s.siteId,20),date:s.date,start:s.start,end:s.end,empId:str(s.empId,20)}})
+      };
+      var ids={};state.employees.forEach(function(e){ids[e.id]=1});
+      state.sites.forEach(function(s){var seen={};s.known=s.known.filter(function(id){if(!ids[id]||seen[id])return false;return seen[id]=true})});
+      save();render();toast('Sicherung eingespielt');
+    },'Ja, ersetzen');
+  }
+  else if(a==='sample-ask'){ask('Alle aktuellen Daten durch die Testdaten ersetzen? Eigene Einträge gehen verloren. Mit „Testdaten ergänzen“ bleibt alles erhalten.',sample,'Ja, ersetzen')}
+  else if(a==='wipe'){ask('Wirklich alle Mitarbeitenden, Objekte und Einsätze löschen? Das lässt sich nicht rückgängig machen.',function(){state={employees:[],sites:[],shifts:[],absences:[],auto:true,autoDone:{}};save();render();toast('Alle Daten gelöscht')},'Ja, alles löschen')}
+});
+
+document.addEventListener('submit',function(ev){
+  var f=ev.target.closest('form[data-form]');if(!f)return;
+  ev.preventDefault();
+  var k=f.dataset.form,fd=new FormData(f);
+  if(k==='emp'){
+    var n=String(fd.get('name')||'').trim();if(!n)return;
+    var rl=fd.get('role')==='aussendienst'?'aussendienst':'reinigung';state.employees.push({id:uid(),name:n,role:rl,monthHours:normMonatsstunden(parseZahl(fd.get('monthHours'))),springer:rl==='reinigung'&&fd.get('springer')==='on'});save();render();
+  }else if(k==='site'){
+    var sn=String(fd.get('name')||'').trim();if(!sn)return;
+    state.sites.push({id:uid(),name:sn,address:String(fd.get('address')||'').trim(),note:String(fd.get('note')||'').trim(),staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()});save();render();
+  }else if(k==='closure'){
+    var cs=siteById(f.dataset.id),cf=fd.get('from'),ct=fd.get('to');
+    if(!cs||!cf||!ct)return;
+    if(ct<cf){toast('Das Ende darf nicht vor dem Beginn liegen.');return}
+    cs.closures=cs.closures||[];
+    if(cs.closures.some(function(x){return x.from<=ct&&x.to>=cf})){toast('Der Zeitraum überschneidet einen vorhandenen Schließtag.');return}
+    var ncl={id:uid(),from:cf,to:ct,note:String(fd.get('note')||'').trim().slice(0,60)};
+    cs.closures.push(ncl);save();render();
+    var nl=cs.closeLeave===false?0:(cs.staff||[]).length,ns2=state.shifts.filter(function(x){return x.siteId===cs.id&&x.date>=cf&&x.date<=ct}).length;
+    toast('Schließtag gespeichert.'+(nl?' Den Urlaub für die festen Mitarbeiter trägst du unter „Abwesenheiten“ mit „Mit Objektdaten abgleichen“ ein.':'')+(ns2?' '+ns2+(ns2===1?' Einsatz liegt':' Einsätze liegen')+' an Schließtagen, siehe Wochenplan.':''));
+  }else if(k==='absedit'){
+    var ed=state.absences.find(function(x){return x.id===f.dataset.id}),ee=fd.get('emp'),et=fd.get('type'),ef=fd.get('from'),eto=fd.get('to'),eerr=$('#err');
+    if(!ed)return;
+    if(!ee||!ef||!eto){eerr.textContent='Bitte alle Felder ausf\u00fcllen.';return}
+    if(eto<ef){eerr.textContent='\u201eBis\u201c darf nicht vor \u201eVon\u201c liegen.';return}
+    var candE={id:ed.id,empId:ee,type:et==='krank'?'krank':'urlaub',from:ef,to:eto};if(et==='schliess')candE.kind='schliess';if(state.absences.some(function(x){return x.id!==ed.id&&x.empId===ee&&x.from<=eto&&x.to>=ef})){absDecision(candE,true);return}
+    ed.empId=ee;ed.type=et==='krank'?'krank':'urlaub';ed.from=ef;ed.to=eto;delete ed.parts;delete ed.auto;delete ed.closureId;delete ed.kind;if(et==='schliess')ed.kind='schliess';if(ed.kind!=='schliess')delete ed.siteId;save();closeModal();
+    var cn2=state.shifts.filter(function(x){return x.empId===ee&&x.date>=ef&&x.date<=eto}).length;
+    render();toast(cn2?'Gespeichert. '+cn2+(cn2===1?' Einsatz liegt':' Eins\u00e4tze liegen')+' in dem Zeitraum, siehe Wochenplan.':'Abwesenheit aktualisiert');
+  }else if(k==='abs'){
+    var ae=fd.get('emp'),at=fd.get('type'),af=fd.get('from'),ato=fd.get('to'),aerr=$('#aerr');
+    if(!ae||!af||!ato){aerr.textContent='Bitte alle Felder ausfüllen.';return}
+    if(ato<af){aerr.textContent='„Bis“ darf nicht vor „Von“ liegen.';return}
+    var candA={id:uid(),empId:ae,type:at==='krank'?'krank':'urlaub',from:af,to:ato};if(at==='schliess')candA.kind='schliess';if(state.absences.some(function(x){return x.empId===ae&&x.from<=ato&&x.to>=af})){absDecision(candA,false);return}
+    var nA={id:uid(),empId:ae,type:at==='krank'?'krank':'urlaub',from:af,to:ato};if(at==='schliess')nA.kind='schliess';state.absences.push(nA);save();
+    var cn=state.shifts.filter(function(x){return x.empId===ae&&x.date>=af&&x.date<=ato}).length;
+    render();toast(cn?'Gespeichert. '+cn+(cn===1?' Einsatz liegt':' Einsätze liegen')+' in dem Zeitraum, siehe Wochenplan.':'Abwesenheit gespeichert');
+  }else if(k==='shift'){
+    var start=fd.get('start'),end=fd.get('end'),err=$('#err');
+    if(!start||!end||tmin(end)<=tmin(start)){err.textContent='„Bis“ muss nach „Von“ liegen. Einsätze über Mitternacht bitte in zwei Einsätze aufteilen.';return}
+    var id=f.dataset.id,site=fd.get('site'),emp=fd.get('emp')||'';
+    if(id){
+      var s=state.shifts.find(function(x){return x.id===id});
+      if(s){s.siteId=site;s.date=fd.get('date');s.start=start;s.end=end;s.empId=emp;
+        state.shifts.forEach(function(x){if(x.forId===s.id){x.siteId=site;x.date=s.date;x.start=start;x.end=end}});
+        fd.getAll('vt').forEach(function(vid){if(vid&&vid!==emp)state.shifts.push({id:uid(),siteId:site,date:s.date,start:start,end:end,empId:vid,forId:s.id})});
+        var plus=fd.getAll('more').filter(function(x){return x!==emp}),team=[emp].concat(plus);
+        plus.forEach(function(eid){state.shifts.push({id:uid(),siteId:site,date:s.date,start:start,end:end,empId:eid})});
+        fd.getAll('also').forEach(function(d){team.forEach(function(eid){var dup=state.shifts.some(function(x){return x.siteId===site&&x.date===d&&x.start===start&&x.end===end&&x.empId===eid});if(!dup){var npid=uid();state.shifts.push({id:npid,siteId:site,date:d,start:start,end:end,empId:eid});if(eid===emp)state.shifts.filter(function(k){return k.forId===s.id}).forEach(function(k){state.shifts.push({id:uid(),siteId:site,date:d,start:start,end:end,empId:k.empId,forId:npid})})}})});
+      }
+    }else{
+      var ds=fd.getAll('day');
+      if(!ds.length){err.textContent='Wähle mindestens einen Tag.';return}
+      var es=fd.getAll('emps');if(!es.length)es=[''];
+      ds.forEach(function(d){es.forEach(function(eid){var pid=uid();state.shifts.push({id:pid,siteId:site,date:d,start:start,end:end,empId:eid});var vid=eid?fd.get('vt_'+eid):'';if(vid&&vid!==eid)state.shifts.push({id:uid(),siteId:site,date:d,start:start,end:end,empId:vid,forId:pid})})});
+    }
+    save();closeModal();render();
+  }
+});
+
+document.addEventListener('change',function(ev){
+  var el=ev.target,f=el.dataset&&el.dataset.f;if(!f)return;
+  if(f.indexOf('ov-')===0){ovChange(el);return}
+  if(f==='emp-name'){var e=empById(el.dataset.id);if(e){var v=el.value.trim();if(v){e.name=v.slice(0,40)}else el.value=e.name}}
+  else if(f==='emp-monatsstunden'){var e2=empById(el.dataset.id);if(e2){var h=normMonatsstunden(parseZahl(el.value)||e2.monthHours);e2.monthHours=h;el.value=formatZahl(h)}}
+  else if(f==='site-name'){var s=siteById(el.dataset.id);if(s){var v2=el.value.trim();if(v2){s.name=v2.slice(0,60)}else el.value=s.name}}
+  else if(f==='site-note'){var s2=siteById(el.dataset.id);if(s2)s2.note=el.value.trim().slice(0,120)}
+  else if(f==='hidesick'){state.hideSick=el.checked;save();render();return}
+  else if(f==='spr-toggle'){ui.sprHide=ui.sprHide||{};if(el.checked)delete ui.sprHide[el.dataset.id];else ui.sprHide[el.dataset.id]=1;render();return}
+  else if(f==='emp-role'){
+    var e4=empById(el.dataset.id);
+    if(e4){
+      var nr=el.value==='aussendienst'?'aussendienst':'reinigung';
+      if(nr===(e4.role||'reinigung'))return;
+      var applyRole=function(){
+        e4.role=nr;
+        if(nr==='aussendienst'){e4.springer=false;state.sites.forEach(function(x){x.staff=(x.staff||[]).filter(function(i){return i!==e4.id});x.subs=(x.subs||[]).filter(function(i){return i!==e4.id})});state.shifts=state.shifts.filter(function(x){return !(x.forId&&x.empId===e4.id)});state.shifts.forEach(function(x){if(x.empId===e4.id)x.empId=''})}
+        else{state.sites.forEach(function(x){x.field=(x.field||[]).filter(function(i){return i!==e4.id})})}
+        save();render();
+      };
+      var ns=nr==='aussendienst'?state.shifts.filter(function(x){return x.empId===e4.id}).length:0;
+      if(ns){render();ask(e4.name+' wird Außendienstmitarbeiter: '+ns+(ns===1?' Einsatz wird':' Einsätze werden')+' zu offenen Einsätzen. Die Zuordnung als fester Mitarbeiter oder Vertreter entfällt.',applyRole,'Ja, ändern')}else applyRole();
+    }
+    return;
+  }
+  else if(f==='site-closeleave'){var s8=siteById(el.dataset.id);if(s8){s8.closeLeave=el.checked;save();render();return}}
+  else if(f==='site-field'){var s7=siteById(el.dataset.id);if(s7){var v7=el.value;s7.field=(s7.field||[]).filter(function(x){return x!==v7});if(el.checked)s7.field.push(v7);save();render();return}}
+  else if(f==='emp-springer'){var e3=empById(el.dataset.id);if(e3)e3.springer=el.checked;save();render();return}
+  else if(f==='load-view'){ui.loadView=(el.value==='day'||el.value==='month')?el.value:'week';render();return}
+  else if(f==='load-day'){ui.loadDay=el.value;render();return}
+  else if(f==='auto'){state.auto=el.checked;save();render();return}
+  else if(f==='site-hours'){var s5=siteById(el.dataset.id);if(s5){s5.hours=normHours(s5.hours);var hh=s5.hours[Number(el.dataset.day)];hh[el.dataset.k]=tOk(el.value)?el.value:'';if(hh.start&&hh.end&&tmin(hh.end)<=tmin(hh.start)){hh[el.dataset.k]='';el.value='';toast('Das Ende muss nach dem Beginn liegen')}}}
+  else if(f==='site-addr'){var s3=siteById(el.dataset.id);if(s3)s3.address=el.value.trim().slice(0,120)}
+  save();
+});
+
+function ovChange(el){
+  var f=el.dataset.f;
+  if(f==='ov-site-show'){ui.ovSite.show=el.value;render()}
+  else if(f==='ov-team-fn'){ui.ovTeam.fn=el.value;render()}
+  else if(f==='ov-team-show'){ui.ovTeam.show=el.value;render()}
+}
+/* Suchfelder der Übersichten schreiben nur #ovRes bzw. .ov-pickbox neu und umgehen render() bewusst:
+   render() ersetzt die ganze Ansicht samt Suchfeld, dadurch ginge beim Tippen der Fokus (und die Cursorposition) verloren. */
+document.addEventListener('input',function(ev){
+  var el=ev.target,f=el.dataset&&el.dataset.f;
+  if(f==='ov-site-q'){ui.ovSite.q=el.value;$('#ovRes').innerHTML=siteTable()}
+  else if(f==='ov-team-q'){ui.ovTeam.q=el.value;$('#ovRes').innerHTML=teamErgebnis()}
+  else if(f==='ov-pick'){ui.ovPick=el.value;var box=el.parentNode.querySelector('.ov-pickbox');if(box)box.innerHTML=ovPickFill(el.dataset.kind,el.dataset.id)}
+});
+document.addEventListener('input',livePrev);document.addEventListener('change',livePrev);
+document.addEventListener('mouseover',function(ev){
+  var el=ev.target&&ev.target.closest?ev.target.closest('.chip'):null;
+  if(el&&el.dataset&&el.dataset.id){var t=$('#tip'),h=shiftTip(el.dataset.id);if(t&&h){t.innerHTML=h;t.hidden=false;tipMove(ev)}else tipHide()}
+  else tipHide();
+});
+document.addEventListener('mousemove',tipMove);
+document.addEventListener('mouseout',function(ev){var rt=ev.relatedTarget;if(!(rt&&rt.closest&&rt.closest('.chip')))tipHide()});
+document.addEventListener('click',tipHide,true);
+document.addEventListener('toggle',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.alert!==undefined){var now=t.open?'1':'0';if(now!==t.dataset.ro){ui.alertOpen=t.open;t.dataset.ro=now}}},true);
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('#modal').hidden){closeModal();pending=null}});
+
+render();
+})();
+</script>
+</body>
+</html>
