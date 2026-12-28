@@ -15,6 +15,7 @@
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;
   --r-sm:6px;--r-md:8px;--r-lg:12px;--r-pill:999px;
   --h-ctl:36px;--w-fall:15rem;--w-person:14rem;--z-popover:5;
+  --w-suche:20rem;--w-tag:6rem;--h-plan:calc(100vh - 12rem);--h-stapel:2.75rem;--z-sticky:2;--z-sticky-ecke:3;
   --dur:150ms;
   --mono:ui-monospace,Menlo,Consolas,monospace;
   --shadow-overlay:0 12px 32px rgba(8,24,30,.22);
@@ -112,9 +113,20 @@ form.inline{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin-bot
 .lbl-s{display:none}
 .content{min-width:0;padding:var(--s6) var(--s8) 56px}
 #view{max-width:1240px}
-.pagehead{margin-bottom:var(--s4)}
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s2) var(--s4);margin-bottom:var(--s4)}
+.pagehead-text{flex:1 1 20rem;min-width:0}
 .pagehead h1{margin:0 0 var(--s1)}
 .pagehead p{margin:0;color:var(--muted);font-size:var(--fs-14)}
+.undo{position:relative;margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--s2);max-width:100%}
+.undo-btn{display:inline-flex;align-items:center;gap:var(--s2);max-width:28rem}
+.undo-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undo-btn svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.undo-verlauf>summary{display:inline-flex;align-items:center;list-style:none}
+.undo-verlauf>summary::-webkit-details-marker{display:none}
+.undo-verlauf ol{position:absolute;z-index:var(--z-popover);right:0;top:100%;min-width:min(24rem,90vw);margin:var(--s1) 0 0;padding:var(--s1);list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md);box-shadow:var(--shadow-overlay)}
+.undo-verlauf li{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s2);border-radius:var(--r-sm);font-size:var(--fs-14)}
+.undo-verlauf li+li{border-top:1px solid var(--line)}
+.undo-verlauf li span{flex:1;min-width:0}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
 .toolbar .week{font-size:var(--fs-18);font-weight:600;margin:0 var(--s2)}
 .toolbar .spacer{flex:1}
@@ -165,6 +177,23 @@ tr.ovrow td{background:var(--warn-soft)}
 .add{display:block;width:100%;min-height:28px;padding:var(--s1) 0;border:1px dashed var(--line);border-radius:var(--r-sm);background:transparent;color:var(--muted);font:inherit;cursor:pointer;transition:opacity var(--dur) ease,border-color var(--dur) ease,color var(--dur) ease}
 .add:hover{border-color:var(--accent);color:var(--accent)}
 @media (hover:hover){tr:not(:hover) .add:not(:focus-visible){opacity:0}}
+
+/* Wochenplan: Auswahl, Suche, fester Tageskopf, kompakte Zeilen */
+.plan-bar{margin-bottom:var(--s2)}
+.plan-bar .ov-s{flex:0 1 var(--w-suche)}
+.plan-cnt{margin:0 0 var(--s2)}
+.plan-grid{overflow:auto;max-height:var(--h-plan)}
+.plan-grid thead th{position:sticky;top:0;z-index:var(--z-sticky);box-shadow:0 1px 0 var(--line)}
+.plan-grid thead th:first-child{left:0;z-index:var(--z-sticky-ecke);box-shadow:0 1px 0 var(--line),1px 0 0 var(--line)}
+.plan td{padding:var(--s1);min-width:var(--w-tag)}
+.plan th.site{padding:var(--s1) var(--s2)}
+.plan .addr{margin-top:0}
+.plan .chip{padding:0 var(--s1);margin-bottom:var(--s1)}
+.plan .chip .t{display:inline;margin-right:var(--s1)}
+.plan .chip .st{display:inline;margin-left:var(--s1)}
+.plan .add{min-height:var(--s5);padding:0}
+.plan .stack{min-height:var(--h-stapel)}
+.plan-leer{padding:var(--s4)}
 
 /* Hinweise, Konflikte, Banner */
 .issues{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
@@ -218,7 +247,7 @@ tr.ovrow td{background:var(--warn-soft)}
 .todo-cand{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.3;padding:var(--s1) var(--s3)}
 .todo-cand small{font-size:var(--fs-12);font-weight:500;color:var(--muted)}
 .todo-none{font-size:var(--fs-13);color:var(--muted)}
-.krank-form,.krank-block{margin-bottom:var(--s4)}
+.krank-form,.krank-block,.zeit-block{margin-bottom:var(--s4)}
 .krank-form h2,.krank-kopf h2{margin:0}
 .krank-felder{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin:var(--s3) 0 var(--s2)}
 .krank-person{position:relative;min-width:var(--w-person)}
@@ -228,6 +257,7 @@ tr.ovrow td{background:var(--warn-soft)}
 .krank-leer{padding:var(--s1) var(--s2)}
 .krank-hinweis{margin:0 0 var(--s2)}
 .krank-block{background:var(--sunken)}
+.zeit-block{background:var(--sunken)}
 .krank-kopf{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-bottom:var(--s2)}
 .krank-kopf .spacer{flex:1}
 
@@ -282,6 +312,7 @@ table.mini thead th{background:transparent;color:var(--muted)}
 .ov-t td{font-size:var(--fs-14)}
 .ov-link{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .ov-link:hover{text-decoration:underline}
+.addr .ov-link{font-weight:inherit}
 .ov-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--sunken);font-size:var(--fs-13);overflow:hidden}
 .ov-chip span{padding:var(--s1) var(--s1) var(--s1) var(--s3)}
 .ov-chip button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:var(--s1) var(--s2) var(--s1) var(--s1);cursor:pointer;transition:background-color var(--dur) ease}
@@ -327,6 +358,50 @@ table.mini thead th{background:transparent;color:var(--muted)}
 .gnow{position:absolute;left:0;right:0;height:2px;background:var(--accent);z-index:3;pointer-events:none}
 .gnow::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 
+/* Suchen: Button in der Seitenleiste und Befehlspalette (Dialog mit Combobox und Listbox) */
+.such-knopf{display:flex;align-items:center;gap:var(--s3);width:100%;padding:var(--s2) var(--s3);border:1px solid var(--rail-muted);border-radius:var(--r-md);background:transparent;color:var(--rail-ink);font:inherit;font-size:var(--fs-14);font-weight:500;text-align:left;cursor:pointer;transition:background-color var(--dur) ease}
+.such-knopf:hover{background:var(--rail-hover)}
+.such-knopf span{flex:1}
+.such-knopf svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.such-knopf[data-kbd]::after{content:attr(data-kbd);font-size:var(--fs-12);color:var(--rail-muted);border:1px solid var(--rail-muted);border-radius:var(--r-sm);padding:0 var(--s1)}
+.sheet.pal-sheet{align-self:flex-start;margin-top:12vh;width:min(640px,100%);padding:var(--s3)}
+.pal-q{width:100%;font-size:var(--fs-18)}
+.pal-liste{list-style:none;margin:var(--s2) 0 0;padding:0;max-height:50vh;overflow:auto}
+.pal-gruppe{list-style:none;margin:0;padding:0}
+.pal-g{font-size:var(--fs-12);font-weight:600;color:var(--muted);padding:var(--s2) var(--s2) var(--s1)}
+.pal-opt{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s2);font-size:var(--fs-14);padding:var(--s1) var(--s2);border-radius:var(--r-sm);color:var(--ink);cursor:pointer}
+.pal-opt .pal-t{font-weight:600}
+.pal-opt small{font-size:var(--fs-12);color:var(--muted)}
+.pal-opt:hover,.pal-opt[aria-selected="true"]{background:var(--sunken)}
+.pal-opt[aria-selected="true"]{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.pal-leer{padding:var(--s2)}
+.pal-hint{margin:var(--s2) 0 0}
+
+/* Kartenseite: Personenkarte und Objektkarte */
+.karte-zurueck{margin:0 0 var(--s2);font-size:var(--fs-14)}
+.karte-meta{margin:0 0 var(--s3);color:var(--muted);font-size:var(--fs-14)}
+.karte-akt{margin-bottom:var(--s4)}
+.karte-form{display:grid;gap:var(--s3);margin-bottom:var(--s4)}
+.karte-form h2{margin:0}
+.karte-form .krank-felder{margin:0}
+.karte-sec h2{margin:0 0 var(--s2)}
+.karte-sec .toolbar{margin-bottom:var(--s2)}
+.karte-woche{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.karte-tag{min-height:120px;padding:var(--s2);border-right:1px solid var(--line)}
+.karte-tag:last-child{border-right:0}
+.karte-tag.today{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.karte-dh{display:block;margin-bottom:var(--s2);font-size:var(--fs-13);font-weight:600;color:var(--muted)}
+.karte-tag.today .karte-dh{color:var(--accent)}
+.karte-tag .tag,.karte-tag .feiertag-name{margin:0 0 var(--s1)}
+.karte-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s4);margin-top:var(--s4)}
+.karte-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1) var(--s3);margin:0;font-size:var(--fs-14)}
+.karte-kv dt{color:var(--muted)}
+.karte-kv dd{margin:0}
+.karte-liste{list-style:none;margin:0;padding:0;display:grid;gap:var(--s1)}
+.karte-liste li{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-14)}
+.karte-liste li>span{flex:1}
+.karte-m0{margin:0}
+
 /* Überlagerungen */
 #modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(var(--s4) + env(safe-area-inset-top,0px)) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px))}
 #modal[hidden]{display:none}
@@ -348,6 +423,11 @@ table.mini thead th{background:transparent;color:var(--muted)}
   .shell{grid-template-columns:1fr}
   .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;gap:0;padding:var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom,0px));z-index:40;border-top:1px solid var(--line-strong)}
   .brand,.side-foot{display:none}
+  .such-knopf{flex:none;width:auto;flex-direction:column;justify-content:center;gap:var(--s1);padding:var(--s2) var(--s1);border:0;font-size:var(--fs-12);text-align:center}
+  .such-knopf[data-kbd]::after{display:none}
+  .karte-woche{grid-template-columns:1fr}
+  .karte-tag{min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+  .karte-tag:last-child{border-bottom:0}
   .side nav{flex-direction:row;width:100%;justify-content:space-around}
   .side nav button{flex:1;min-width:0;width:auto;flex-direction:column;justify-content:center;gap:var(--s1);padding:var(--s2) var(--s1);font-size:var(--fs-12);text-align:center}
   .side :focus-visible{outline-offset:-2px}
@@ -380,6 +460,7 @@ table.mini thead th{background:transparent;color:var(--muted)}
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c3.6 4.3 6 7.1 6 10.2a6 6 0 0 1-12 0c0-3.1 2.4-5.9 6-10.2z"/><path d="M9.2 14l2 2 3.6-4"/></svg></span>
       <span><b>Einsatzplan</b><small>Reinigung</small></span>
     </div>
+    <button type="button" class="such-knopf" id="suchKnopf" data-act="palette" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Suchen …</span></button>
     <nav id="tabs" role="tablist" aria-label="Bereiche"></nav>
     <p class="side-foot">Daten bleiben lokal in diesem Browser.</p>
   </aside>
@@ -433,6 +514,22 @@ function feiertagAm(date){return feiertage(Number(date.slice(0,4)))[date]||null}
 
 function tOk(t){return /^\d{2}:\d{2}$/.test(t||'')}
 function normHours(h){var out=[];for(var i=0;i<7;i++){var x=(h&&h[i])||{};out.push({start:tOk(x.start)?x.start:'',end:tOk(x.end)?x.end:''})}return out}
+/* Gespeicherte Fälle „Arbeitszeiten geändert“ ({id, siteId, alt, neu, einsaetze}): höchstens einer je vorhandenem Objekt; nur Einträge,
+   deren Einsatz noch auf der gemerkten bisherigen Zeit liegt; ohne Einträge kein Fall. Ältere Fälle mit `ids` erhalten die bisherige Zeit aus `alt`. */
+function normZeitAenderungen(l,sites,shifts){
+  var seen={},out=[],m=zeitEinsatzMap(shifts||[]);
+  (Array.isArray(l)?l:[]).forEach(function(f){
+    if(!f||typeof f!=='object'||typeof f.siteId!=='string'||seen[f.siteId]||!sites.some(function(s){return s.id===f.siteId}))return;
+    var alt=normHours(f.alt),neu=normHours(f.neu),doppelt={};
+    var roh=Array.isArray(f.einsaetze)?f.einsaetze:(Array.isArray(f.ids)?f.ids:[]).map(function(id){var x=m[id];return x?{id:id,start:alt[dow(x.date)].start,end:alt[dow(x.date)].end}:null});
+    var g={id:typeof f.id==='string'&&f.id?f.id.slice(0,20):uid(),siteId:f.siteId,alt:alt,neu:neu,
+      einsaetze:roh.filter(function(e){if(!e||typeof e.id!=='string'||doppelt[e.id]||!tOk(e.start)||!tOk(e.end))return false;return doppelt[e.id]=true}).map(function(e){return {id:e.id,start:e.start,end:e.end}})};
+    g.einsaetze=zeitFallEinsaetze(g,neu,shifts||[]);
+    if(!g.einsaetze.length)return;
+    seen[f.siteId]=1;out.push(g);
+  });
+  return out;
+}
 var MONATSSTD_MAX=208,MONATSSTD_STANDARD=86.5;
 // Eine Zahl als Monatsstunden: auf 0,5 gerundet, auf 1 bis MONATSSTD_MAX begrenzt; ohne gültige Zahl der Standardwert.
 function normMonatsstunden(v){var n=Number(v);return n?Math.min(MONATSSTD_MAX,Math.max(1,Math.round(n*2)/2)):MONATSSTD_STANDARD}
@@ -443,9 +540,9 @@ var storageOk=true;
 function load(){
   try{
     var r=localStorage.getItem(KEY);
-    if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.employees)&&Array.isArray(o.sites)&&Array.isArray(o.shifts)){if(!Array.isArray(o.absences))o.absences=[];if(typeof o.auto!=='boolean')o.auto=true;if(!o.autoDone||typeof o.autoDone!=='object')o.autoDone={};o.sites.forEach(function(x){x.staff=Array.isArray(x.staff)?x.staff:[];x.subs=Array.isArray(x.subs)?x.subs:[];x.address=x.address||'';x.hours=normHours(x.hours);x.field=Array.isArray(x.field)?x.field:[];x.closures=Array.isArray(x.closures)?x.closures:[];x.known=Array.isArray(x.known)?x.known:[]});o.employees.forEach(function(e){e.role=e.role==='aussendienst'?'aussendienst':'reinigung';e.monthHours=normMonthHours(e);delete e.hours});return o}}
+    if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.employees)&&Array.isArray(o.sites)&&Array.isArray(o.shifts)){if(!Array.isArray(o.absences))o.absences=[];if(typeof o.auto!=='boolean')o.auto=true;if(!o.autoDone||typeof o.autoDone!=='object')o.autoDone={};o.sites.forEach(function(x){x.staff=Array.isArray(x.staff)?x.staff:[];x.subs=Array.isArray(x.subs)?x.subs:[];x.address=x.address||'';x.hours=normHours(x.hours);x.field=Array.isArray(x.field)?x.field:[];x.closures=Array.isArray(x.closures)?x.closures:[];x.known=Array.isArray(x.known)?x.known:[]});o.employees.forEach(function(e){e.role=e.role==='aussendienst'?'aussendienst':'reinigung';e.monthHours=normMonthHours(e);delete e.hours});o.zeitAenderungen=normZeitAenderungen(o.zeitAenderungen,o.sites,o.shifts);return o}}
   }catch(e){storageOk=false}
-  return {employees:[],sites:[],shifts:[],absences:[],auto:true,autoDone:{}};
+  return {employees:[],sites:[],shifts:[],absences:[],auto:true,autoDone:{},zeitAenderungen:[]};
 }
 var state=load();
 function typeBase(a){return a.type==='urlaub'?'Urlaub':'Krank'}
@@ -580,12 +677,14 @@ function closureBlock(s){
    +'<label class="chk" style="margin-left:0"><input type="checkbox" data-f="site-closeleave" data-id="'+s.id+'"'+(s.closeLeave===false?'':' checked')+'> Feste Mitarbeiter nehmen an Schließtagen Urlaub (wird beim Abgleich in den Abwesenheiten eingetragen)</label></fieldset>';
 }
 function save(){
-  kenntCacheLeeren();
-  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOk=false}
+  kenntCacheLeeren();zeitFaelleAufraeumen();
+  var daten=JSON.stringify(state);
+  verlaufEintragen(daten);
+  try{localStorage.setItem(KEY,daten);}catch(e){storageOk=false}
 }
 try{localStorage.setItem(KEY+'.t','1');localStorage.removeItem(KEY+'.t')}catch(e){storageOk=false}
 
-var ui={tab:'todo',week:monday(iso(new Date()))};
+var ui={tab:'todo',week:monday(iso(new Date())),plan:{chip:'auff',q:''}};
 var empById=function(id){return state.employees.find(function(e){return e.id===id})};
 var siteById=function(id){return state.sites.find(function(s){return s.id===id})};
 var absOn=function(empId,d){return state.absences.find(function(a){return a.empId===empId&&a.from<=d&&a.to>=d})};
@@ -716,17 +815,66 @@ function loadPanel(persons,ws){
 }
 /* Wochenwechsel für Wochenplan und „Zu tun“: beide nutzen ui.week. */
 function wochenNav(ws){return '<button class="btn" data-act="wk" data-n="-7" aria-label="Vorige Woche">‹</button><span class="week">KW '+isoWeek(ws)+' · '+fmtD(ws)+'–'+fmtD(addDays(ws,6))+addDays(ws,6).slice(0,4)+'</span><button class="btn" data-act="wk" data-n="7" aria-label="Nächste Woche">›</button><button class="btn" data-act="today">Heute</button>'}
-function viewPlan(scope){
-  if(!state.sites.length||!cleaners().length)return banner()+emptyState();
-  var ws=ui.week,days=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)}),A=analyseWoche(ws),today=iso(new Date()),feiertagNamen=days.map(function(d){return feiertagAm(d)}),tagKlassen=function(i){return (days[i]===today?'today':'')+(feiertagNamen[i]?' feiertag':'')};
-  var Ai=scope?A.issues.filter(function(i){return i.emp&&scope.ids.indexOf(i.emp)>-1}):A.issues.filter(function(i){var e=i.emp&&empById(i.emp);return !e||isCleaner(e)});
-  var head=days.map(function(d,i){return '<th scope="col" class="'+tagKlassen(i)+'">'+DAYS[i]+' '+fmtD(d)+(feiertagNamen[i]?' <span class="feiertag-name">'+esc(feiertagNamen[i])+'</span>':'')+'</th>'}).join('');
-  var rows=state.sites.map(function(site){
-    return '<tr><th scope="row" class="site">'+esc(site.name)+(site.address?'<small class="addr">'+esc(site.address)+'</small>':'')+((site.field||[]).map(empById).filter(Boolean).length?'<small class="addr">Außendienst: '+(site.field||[]).map(empById).filter(Boolean).map(function(e){return esc(e.name)}).join(', ')+'</small>':'')+'</th>'+days.map(function(d,i){
+/* Filter-Chips mit Anzahl; gemeinsam für „Zu tun“ und Wochenplan. */
+function filterChip(act,k,t,n,gedrueckt){return '<button type="button" class="todo-f" data-act="'+act+'" data-k="'+k+'" aria-pressed="'+gedrueckt+'">'+t+' <span class="num">('+n+')</span></button>'}
+function filterGruppe(label,html){return '<div class="todo-filter" role="group" aria-label="'+label+'">'+html+'</div>'}
+/* Wochenplan: Objekte der Woche mit Zählern. Einsätze wie im Raster (offen oder Reinigungskraft). „Offen“ und „Vertretung nötig“ wie in „Zu tun“ (todoBraucht), „Konflikt“ wie die roten Chips. */
+function planDaten(ws,A){
+  var we=addDays(ws,6),by={};
+  state.shifts.forEach(function(s){if(s.date<ws||s.date>we)return;var e=s.empId?empById(s.empId):null;if(e&&!isCleaner(e))return;(by[s.siteId]=by[s.siteId]||[]).push(s)});
+  return state.sites.map(function(site){
+    var l=by[site.id]||[],f={offen:0,vertretung:0,konflikt:0,feiertag:0};
+    l.forEach(function(s){
+      var e=s.empId?empById(s.empId):null;
+      if(todoBraucht(s)){if(e)f.vertretung++;else f.offen++}
+      if(A.bad.has(s.id)||(s.empId&&A.over.has(s.empId)))f.konflikt++;
+      if(feiertagAm(s.date))f.feiertag++;
+    });
+    f.auff=f.offen+f.vertretung+f.konflikt?1:0;
+    return {site:site,list:l,f:f};
+  });
+}
+function planAuswahl(info){
+  var k=ui.plan.chip,q=ui.plan.q.trim().toLowerCase();
+  return info.filter(function(r){
+    if(k&&!r.f[k])return false;
+    if(!q)return true;
+    var namen=r.list.map(function(s){return s.empId}).concat(r.site.staff||[],r.site.subs||[],r.site.field||[]).map(function(id){var e=id?empById(id):null;return e?e.name:''});
+    return (r.site.name+' '+(r.site.address||'')+' '+namen.join(' ')).toLowerCase().indexOf(q)>-1;
+  });
+}
+var PLAN_CHIPS=[['auff','Nur Auffälliges'],['offen','Offen'],['konflikt','Konflikte'],['feiertag','Feiertage'],['','Alle']];
+function planChips(info){
+  return filterGruppe('Objekte filtern',PLAN_CHIPS.map(function(c){
+    var n=c[0]?info.filter(function(r){return r.f[c[0]]}).length:info.length;
+    return filterChip('plan-chip',c[0],c[1],n,ui.plan.chip===c[0]);
+  }).join(''));
+}
+function planZaehlung(n,m){return n+' von '+m+(m===1?' Objekt':' Objekten')}
+function planLeer(){
+  var q=ui.plan.q.trim(),t=q?'Keine Objekte zu „'+esc(q)+'“ in dieser Auswahl.':ui.plan.chip==='auff'?'Nichts Auffälliges in dieser Woche.':'Keine Objekte in dieser Auswahl.';
+  return '<tr><td colspan="8" class="plan-leer"><span class="muted">'+t+'</span> <button type="button" class="btn" data-act="plan-alle">Alle zeigen</button></td></tr>';
+}
+/* Tage der Woche mit Feiertagen und Klassen für Spalten; einmal berechnet für Kopf und Zeilen. */
+function planTage(ws){
+  var days=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)}),today=iso(new Date()),feiertagNamen=days.map(function(d){return feiertagAm(d)});
+  return {days:days,feiertagNamen:feiertagNamen,klasse:function(i){return (days[i]===today?'today':'')+(feiertagNamen[i]?' feiertag':'')}};
+}
+/* Woche, Analyse und Objektauswahl des Wochenplans: gemeinsame Kette für viewPlan und planSucheAkt. */
+function planStand(scope){
+  var ws=ui.week,A=analyseWoche(ws),info=scope?null:planDaten(ws,A);
+  return {ws:ws,A:A,tage:planTage(ws),info:info,sel:scope?null:planAuswahl(info)};
+}
+/* Zeilen des Rasters für die gegebenen Objekte, dazu die Zeile „Abwesend“. Mit scope (Springer) werden nur dessen Personen gezeigt. */
+function planBody(ws,A,sites,scope,tage){
+  var days=tage.days,tagKlassen=tage.klasse;
+  var rows=sites.map(function(site){
+    return '<tr><th scope="row" class="site">'+karteLink('site',site.id,site.name,'plan-name')+(site.address?'<small class="addr">'+esc(site.address)+'</small>':'')+((site.field||[]).map(empById).filter(Boolean).length?'<small class="addr">Außendienst: '+(site.field||[]).map(empById).filter(Boolean).map(function(e){return karteLink('emp',e.id,e.name)}).join(', ')+'</small>':'')+'</th>'+days.map(function(d,i){
       var list=state.shifts.filter(function(s){return s.siteId===site.id&&s.date===d&&(scope?scope.ids.indexOf(s.empId)>-1:(!s.empId||!empById(s.empId)||isCleaner(empById(s.empId))))}).sort(function(a,b){return tmin(a.start)-tmin(b.start)});
       var cl=closedOn(site.id,d);return '<td class="'+tagKlassen(i)+(cl?' closed':'')+'">'+(cl?'<div class="cl">Geschlossen'+(cl.note?'<small>'+esc(cl.note)+'</small>':'')+'</div>':'')+cellChips(list,A)+'<button class="add" data-act="add" data-site="'+site.id+'" data-date="'+d+'"'+(scope?' data-pre="'+(scope.ids.length===1?scope.ids[0]:'-')+'"':'')+' aria-label="Einsatz hinzufügen: '+esc(site.name)+', '+DAYS[i]+' '+fmtD(d)+'">+</button></td>';
     }).join('')+'</tr>';
   }).join('');
+  if(!sites.length)rows=planLeer();
   var absRow='';
   if(state.absences.some(function(a){return a.from<=addDays(ws,6)&&a.to>=ws&&(!scope||scope.all.indexOf(a.empId)>-1)})){
     absRow='<tr><th scope="row" class="site">Abwesend</th>'+days.map(function(d,i){
@@ -734,6 +882,25 @@ function viewPlan(scope){
       return '<td class="'+tagKlassen(i)+'">'+l+'</td>';
     }).join('')+'</tr>';
   }
+  return rows+absRow;
+}
+/* Tippen in der Suche: nur Zählung und Zeilen ersetzen, damit das Suchfeld den Fokus behält. */
+function planSucheAkt(){
+  var st=planStand(null),b=$('#planBody'),c=$('#planCnt');
+  if(b)b.innerHTML=planBody(st.ws,st.A,st.sel.map(function(r){return r.site}),null,st.tage);
+  if(c)c.textContent=planZaehlung(st.sel.length,st.info.length);
+}
+/* Nach dem Neuzeichnen den Fokus auf den gewählten Chip legen. */
+function planFokus(k){
+  var b=[].slice.call(document.querySelectorAll('main [data-act="plan-chip"]')).filter(function(x){return x.dataset.k===k})[0];
+  if(b)b.focus();
+}
+function viewPlan(scope){
+  if(!state.sites.length||!cleaners().length)return banner()+emptyState();
+  var st=planStand(scope),ws=st.ws,A=st.A,days=st.tage.days,feiertagNamen=st.tage.feiertagNamen,tagKlassen=st.tage.klasse,info=st.info,sel=st.sel;
+  var Ai=scope?A.issues.filter(function(i){return i.emp&&scope.ids.indexOf(i.emp)>-1}):A.issues.filter(function(i){var e=i.emp&&empById(i.emp);return !e||isCleaner(e)});
+  var head=days.map(function(d,i){return '<th scope="col" class="'+tagKlassen(i)+'">'+DAYS[i]+' '+fmtD(d)+(feiertagNamen[i]?' <span class="feiertag-name">'+esc(feiertagNamen[i])+'</span>':'')+'</th>'}).join('');
+  var tbody=planBody(ws,A,scope?state.sites:sel.map(function(r){return r.site}),scope,st.tage);
   var open=state.shifts.filter(function(s){return !s.empId&&s.date>=ws&&s.date<=addDays(ws,6)}).length;
   var vorschlagsCache=planCache(),iss=Ai.map(function(i){return '<li class="'+i.level+'">'+esc(issueText(i,vorschlagsCache))+'</li>'}).join('');
   var openList=scope?[]:state.shifts.filter(function(s){return !s.empId&&s.date>=ws&&s.date<=addDays(ws,6)}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:tmin(a.start)-tmin(b.start)});
@@ -748,7 +915,8 @@ function viewPlan(scope){
   var alertBox=iss?'<details class="alertbox compact '+lvl+'" data-alert data-ro="'+(aOpen?'1':'0')+'"'+(aOpen?' open':'')+'><summary><span class="atitle">Konfliktübersicht</span>'+chips.map(function(c){return '<span class="achip '+c[0]+'">'+c[1]+'</span>'}).join('')+'</summary><ul class="issues">'+iss+'</ul></details>':'<section class="alertbox compact ok" role="status"><span class="atitle">Keine Konflikte in dieser Woche</span></section>';
   var load=loadPanel(scope?state.employees.filter(function(e){return scope.ids.indexOf(e.id)>-1}):cleaners(),ws);
   return (scope?'':banner())+'<div class="toolbar">'+wochenNav(ws)+(scope?'':'<span class="spacer"></span><button class="btn" data-act="genweek" title="Ergänzt Einsätze aus den Objektdaten, ohne vorhandene zu ändern">Fehlende Einsätze ergänzen</button><button class="btn" data-act="copyweek">Woche in die nächste kopieren</button><label class="chk"><input type="checkbox" data-f="auto"'+(state.auto?' checked':'')+'> Neue Wochen automatisch befüllen</label>')+'</div>'
-   +alertBox+'<div class="gridwrap"><table><thead><tr><th scope="col">Objekt</th>'+head+'</tr></thead><tbody>'+rows+absRow+'</tbody></table></div>'
+   +alertBox+(scope?'':planChips(info)+'<div class="toolbar ov-bar plan-bar"><label class="ov-s">Suche<input type="search" data-f="plan-q" value="'+esc(ui.plan.q)+'" placeholder="Objekt, Adresse oder Person" autocomplete="off"></label><p class="muted small plan-cnt" id="planCnt" aria-live="polite">'+planZaehlung(sel.length,info.length)+'</p></div>')
+   +'<div class="gridwrap'+(scope?'':' plan-grid')+'"><table'+(scope?'':' class="plan"')+'><thead><tr><th scope="col">Objekt</th>'+head+'</tr></thead><tbody'+(scope?'':' id="planBody"')+'>'+tbody+'</tbody></table></div>'
    +'<div class="cols"><section class="panel">'+load+'</section></div>';
 }
 
@@ -791,13 +959,23 @@ function todoVorschlaege(s,cache){
     return '<button type="button" class="btn todo-cand" data-act="todo-take" data-sid="'+esc(s.id)+'" data-emp="'+esc(x.e.id)+'"><span class="todo-cn">'+esc(x.e.name)+'</span><small>'+esc(t.join(' · '))+' · <span class="num">frei '+fmtH(x.free)+' h</span></small></button>';
   }).join('');
 }
+/* Personen eines Falls (eingeplante Person, bei Vertretungen auch die vertretene), deren Namen im Grund die Personenkarte öffnen. */
+function todoPersonen(s){if(!s)return [];var b=whoBezug(s);return [b.cur,b.par&&b.par.empId?empById(b.par.empId):null].filter(Boolean)}
+/* Text escapen und den ersten Vorkommen jedes Namens als Link zur Personenkarte setzen (längere Namen zuerst, in einem Durchgang). */
+function namenVerlinken(text,personen){
+  var t=esc(text),namen={},muster=personen.map(function(e){namen[esc(e.name)]=e;return esc(e.name)}).sort(function(a,b){return b.length-a.length}),erledigt={};
+  if(!muster.length)return t;
+  return t.replace(new RegExp(muster.map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|'),'g'),function(n){
+    if(erledigt[n])return n;erledigt[n]=1;var e=namen[n];return karteLink('emp',e.id,e.name);
+  });
+}
 function todoRow(c,cache){
   var s=c.s,st=s?siteById(s.siteId):null,tag=s?DAYS[dow(s.date)]+' '+fmtD(s.date):'',zeit=s?s.start+'–'+s.end:'';
-  var head=s?'<b>'+esc(st?st.name:'?')+'</b> <span class="num muted">'+tag+', '+esc(zeit)+'</span>':'<b>Ganze Woche</b>';
+  var head=s?(st?karteLink('site',st.id,st.name,'todo-obj'):'<b>?</b>')+' <span class="num muted">'+tag+', '+esc(zeit)+'</span>':'<b>Ganze Woche</b>';
   /* Ein Konflikt am Schließtag lässt sich nicht durch einen Personentausch lösen: nur „Mehr …“. */
   var vorschlaege=s&&c.art!=='schliesstag'?todoVorschlaege(s,cache):'';
   var mehr=s?'<button type="button" class="btn" data-act="todo-more" data-sid="'+esc(s.id)+'">Mehr … <span class="sr">Einsatz bearbeiten: '+esc((st?st.name:'?')+', '+tag+' '+zeit)+'</span></button>':'';
-  return '<li class="todo-row"'+(s?' data-sid="'+esc(s.id)+'"':'')+'><div class="todo-main"><div class="todo-what"><span class="todo-kind '+c.k+'">'+TODO_ART[c.k]+'</span> '+head+'</div><p class="todo-why">'+esc(c.why)+'</p></div>'+(s?'<div class="todo-acts">'+vorschlaege+mehr+'</div>':'')+'</li>';
+  return '<li class="todo-row"'+(s?' data-sid="'+esc(s.id)+'"':'')+'><div class="todo-main"><div class="todo-what"><span class="todo-kind '+c.k+'">'+TODO_ART[c.k]+'</span> '+head+'</div><p class="todo-why">'+namenVerlinken(c.why,todoPersonen(s))+'</p></div>'+(s?'<div class="todo-acts">'+vorschlaege+mehr+'</div>':'')+'</li>';
 }
 /* Tastatur: nach dem Neuzeichnen den Fokus dorthin legen, wo man weiterarbeitet. */
 function todoFokusFilter(k){
@@ -825,19 +1003,105 @@ function todoFokusNach(m){
   if(!ziel)ziel=document.querySelector('main .todo-f[aria-pressed="true"]');
   if(ziel)ziel.focus();
 }
+/* ---------- Objektzeiten: Wirkung auf geplante Einsätze ---------- */
+/* Fall „Arbeitszeiten geändert“ in state.zeitAenderungen: {id, siteId, alt, neu, einsaetze:[{id, start, end}]}.
+   Einzige Quelle sind die gespeicherten Einträge; je Eintrag ist die bisherige Zeit gemerkt, auf der der Einsatz lag.
+   Beim Auswerten zählt ein Eintrag nur, solange zeitLiegtAufBisher gilt; Einträge, die das nicht mehr erfüllen, und Fälle ohne Einträge
+   werden beim Laden, Einspielen, Speichern und Zeichnen entfernt (zeitFaelleAufraeumen). */
+function zeitenKopie(h){return normHours(h).map(function(x){return {start:x.start,end:x.end}})}
+function zeitFallVon(siteId){return state.zeitAenderungen.find(function(f){return f.siteId===siteId})}
+/* Liegt der Einsatz ab heute (keine Vertretung) genau auf der bisherigen Zeit seines Tages, und bekommt der Tag eine neue Zeit? Leerer Tag: nein. */
+function zeitLiegtAufBisher(x,bisher,neu){
+  return !!(x&&!x.forId&&x.date>=iso(new Date())&&bisher&&bisher.start&&bisher.end&&x.start===bisher.start&&x.end===bisher.end
+    &&neu&&neu.start&&neu.end&&(neu.start!==bisher.start||neu.end!==bisher.end));
+}
+function zeitEinsatzMap(shifts){var m={};(shifts||state.shifts).forEach(function(x){m[x.id]=x});return m}
+function zeitNachDatum(l,m){
+  return l.slice().sort(function(a,b){var x=m[a.id],y=m[b.id];return (x.date<y.date?-1:x.date>y.date?1:0)||tmin(x.start)-tmin(y.start)});
+}
+/* Einsätze des Objekts, die auf der Zeit `alt` ihres Wochentags liegen und mit `neu` eine neue Zeit bekommen, als Einträge {id, start, end}. */
+function zeitBetroffen(siteId,alt,neu){
+  alt=normHours(alt);neu=normHours(neu);
+  return state.shifts.filter(function(x){var d=dow(x.date);return x.siteId===siteId&&zeitLiegtAufBisher(x,alt[d],neu[d])})
+    .map(function(x){return {id:x.id,start:x.start,end:x.end}});
+}
+/* Die Einträge eines Falls, deren Einsatz noch auf der gemerkten bisherigen Zeit liegt und mit `neu` (ohne Angabe: die neuen Zeiten des Falls) eine neue Zeit bekommt. */
+function zeitFallEinsaetze(f,neu,shifts){
+  var m=zeitEinsatzMap(shifts);neu=normHours(neu||f.neu);
+  return (f.einsaetze||[]).filter(function(e){var x=m[e.id];return x&&x.siteId===f.siteId&&zeitLiegtAufBisher(x,e,neu[dow(x.date)])});
+}
+function zeitFallIds(f){return zeitFallEinsaetze(f).map(function(e){return e.id})}
+function zeitHinweisText(n){return n?'Betrifft '+n+(n===1?' geplanten Einsatz':' geplante Einsätze')+' ab heute.':'Keine geplanten Einsätze ab heute betroffen.'}
+function zeitGleich(a,b){a=normHours(a);b=normHours(b);return a.every(function(h,i){return h.start===b[i].start&&h.end===b[i].end})}
+/* Wirkung neuer Zeiten gegenüber `alt` (Zeiten beim Öffnen des Dialogs bzw. Formulars). `basis` ist der offene Fall des Objekts zu dem Zeitpunkt
+   (ohne Angabe: der aktuelle). Zählt er noch Einsätze, bleiben sie dabei (bisher: seine Zeiten); dazu kommen Einsätze auf `alt`. */
+function zeitWirkung(siteId,alt,neu,basis){
+  if(basis===undefined)basis=zeitFallVon(siteId);
+  var a=zeitenKopie(alt),n=zeitenKopie(neu),lebt=basis&&zeitFallEinsaetze(basis).length?basis:null;
+  var l=lebt?zeitFallEinsaetze(lebt,n):[],da={};l.forEach(function(e){da[e.id]=1});
+  zeitBetroffen(siteId,a,n).forEach(function(e){if(!da[e.id])l.push(e)});
+  l=zeitNachDatum(l,zeitEinsatzMap());
+  return {id:lebt?lebt.id:'',alt:lebt?zeitenKopie(lebt.alt):a,neu:n,einsaetze:l,text:!l.length&&zeitGleich(a,n)?'':zeitHinweisText(l.length)};
+}
+/* Hinweistext „Betrifft n geplante Einsätze ab heute.“ für neue Zeiten eines Objekts, ohne etwas zu ändern ('' ohne Änderung). */
+function zeitAenderungHinweis(siteId,neueZeiten){
+  var s=siteById(siteId);return s?zeitWirkung(siteId,s.hours,neueZeiten).text:'';
+}
+/* Nach dem Setzen der neuen Zeiten aufrufen (vorher merke(…), danach save()): ersetzt den Fall des Objekts oder entfernt ihn. Gibt {n, text} zurück.
+   `alt` und `basis` wie bei zeitWirkung. */
+function zeitAenderungMerken(site,alt,neu,basis){
+  var w=zeitWirkung(site.id,alt,neu,basis);
+  state.zeitAenderungen=state.zeitAenderungen.filter(function(f){return f.siteId!==site.id});
+  if(w.einsaetze.length)state.zeitAenderungen.push({id:w.id||uid(),siteId:site.id,alt:w.alt,neu:w.neu,einsaetze:w.einsaetze});
+  return {n:w.einsaetze.length,text:w.text};
+}
+/* Objekt-Dialog: Stand beim Öffnen (Zeiten und offener Fall). Jede Änderung im Dialog wird daran gemessen, nicht am vorigen Feldwert. */
+function zeitDialogStand(siteId){
+  var s=siteById(siteId),f=zeitFallVon(siteId);
+  return {alt:zeitenKopie(s&&s.hours),fall:f?JSON.parse(JSON.stringify(f)):null};
+}
+function zeitDialogMerken(site,altVor){
+  var d=ui.ovDlg,z=d&&d.kind==='site'&&d.id===site.id?d.zeiten:null;
+  return z?zeitAenderungMerken(site,z.alt,site.hours,z.fall):zeitAenderungMerken(site,altVor,site.hours);
+}
+function zeitFallHinweis(siteId){var f=zeitFallVon(siteId),n=f?zeitFallIds(f).length:0;return n?zeitHinweisText(n):''}
+function zeitFaelleAufraeumen(){state.zeitAenderungen=normZeitAenderungen(state.zeitAenderungen,state.sites,state.shifts)}
+/* „Anpassen“ (mit Vertretungen) oder „So lassen“; entfernt den Fall und gibt die Meldung zurück. */
+function zeitFallErledigen(id,anpassen){
+  var f=state.zeitAenderungen.find(function(x){return x.id===id});if(!f)return '';
+  var ids=zeitFallIds(f),n=ids.length,name=objektVon(f.siteId);
+  merke((anpassen?'Einsätze angepasst: ':'So gelassen: ')+name);
+  if(anpassen)ids.forEach(function(sid){
+    var x=state.shifts.find(function(y){return y.id===sid}),h=f.neu[dow(x.date)];
+    state.shifts.forEach(function(k){if(k===x||k.forId===x.id){k.start=h.start;k.end=h.end}});
+  });
+  state.zeitAenderungen=state.zeitAenderungen.filter(function(x){return x!==f});
+  return anpassen?n+(n===1?' Einsatz':' Einsätze')+' angepasst: '+name+'.':(n===1?'1 Einsatz bleibt':n+' Einsätze bleiben')+' bei den bisherigen Zeiten.';
+}
+function zeitFaelleHtml(){
+  var l=state.zeitAenderungen.map(function(f){return {f:f,ids:zeitFallIds(f)}}).filter(function(x){return x.ids.length&&siteById(x.f.siteId)});
+  if(!l.length)return '';
+  return '<section class="panel zeit-block" aria-label="Arbeitszeiten geändert"><div class="krank-kopf"><h2>Arbeitszeiten geändert</h2></div><ul class="todo-list">'+l.map(function(x){
+    var f=x.f,n=x.ids.length,st=siteById(f.siteId),sh=x.ids.map(function(id){return state.shifts.find(function(y){return y.id===id})});
+    return '<li class="todo-row" data-zeitfall="'+esc(f.id)+'"><div class="todo-main"><div class="todo-what"><span class="todo-kind offen">Arbeitszeiten</span> <b>Arbeitszeiten geändert: '+n+(n===1?' Einsatz':' Einsätze')+' anpassen</b></div>'
+      +'<p class="todo-why">'+esc(st.name)+': bisher '+esc(siteHoursText({hours:f.alt})||'keine')+', neu '+esc(siteHoursText({hours:f.neu})||'keine')+'. Betrifft geplante Einsätze ab heute.</p>'
+      +'<details><summary class="small">Betroffene Einsätze anzeigen ('+n+')</summary><ul class="plain small">'+sh.slice(0,30).map(function(y){var h=f.neu[dow(y.date)];return '<li class="num">'+esc(tagKurz(y.date))+' · '+esc(y.empId?nameVon(y.empId):'Offen')+' · '+y.start+'–'+y.end+' → '+h.start+'–'+h.end+'</li>'}).join('')+(n>30?'<li>… und '+(n-30)+' weitere</li>':'')+'</ul></details></div>'
+      +'<div class="todo-acts"><button type="button" class="btn primary" data-act="zeit-an" data-id="'+esc(f.id)+'" aria-label="Anpassen: '+esc(st.name)+'">Anpassen</button><button type="button" class="btn" data-act="zeit-weg" data-id="'+esc(f.id)+'" aria-label="So lassen: '+esc(st.name)+'">So lassen</button></div></li>';
+  }).join('')+'</ul></section>';
+}
 function viewTodo(){
   if(!state.sites.length||!cleaners().length)return banner()+emptyState();
   var ws=ui.week,today=iso(new Date()),faelle=todoFaelle(ws),f=ui.todoF||'',cache=planCache(),groups={},order=[],cnt={offen:0,vertretung:0,konflikt:0};
   var krankEinsaetze=krankBlockEinsaetze(),krankIds={};krankEinsaetze.forEach(function(s){krankIds[s.id]=1});
   faelle=faelle.filter(function(c){return !(c.s&&krankIds[c.s.id]&&c.k==='vertretung')});
   faelle.forEach(function(c){cnt[c.k]++});
-  var fbtn=function(k,t,n){return '<button type="button" class="todo-f" data-act="todo-f" data-k="'+k+'" aria-pressed="'+(f===k)+'">'+t+' <span class="num">('+n+')</span></button>'};
-  var seg='<div class="todo-filter" role="group" aria-label="Fälle filtern">'+fbtn('','Alle',faelle.length)+fbtn('offen','Offen',cnt.offen)+fbtn('vertretung','Vertretung nötig',cnt.vertretung)+fbtn('konflikt','Konflikte',cnt.konflikt)+'</div>';
+  var fbtn=function(k,t,n){return filterChip('todo-f',k,t,n,f===k)};
+  var seg=filterGruppe('Fälle filtern',fbtn('','Alle',faelle.length)+fbtn('offen','Offen',cnt.offen)+fbtn('vertretung','Vertretung nötig',cnt.vertretung)+fbtn('konflikt','Konflikte',cnt.konflikt));
   faelle.filter(function(c){return !f||c.k===f}).forEach(function(c){var d=c.s?c.s.date:'';if(!groups[d]){groups[d]=[];order.push(d)}groups[d].push(c)});
   var body=order.length?order.map(function(d){var g=groups[d];return '<section class="todo-day" data-day="'+d+'"><h2 tabindex="-1">'+(d?DAYS[dow(d)]+' '+fmtD(d)+(d===today?' · heute':''):'Ganze Woche')+' <span class="muted small">'+g.length+(g.length===1?' Fall':' Fälle')+'</span></h2><ul class="todo-list">'+g.map(function(c){return todoRow(c,cache)}).join('')+'</ul></section>'}).join('')
     :faelle.length?'<p class="muted small">Keine Fälle in dieser Auswahl.</p>'
     :'<div class="panel empty"><h2>Nichts zu tun</h2><p>In dieser Woche sind alle Einsätze besetzt und es gibt keine Konflikte. Den ganzen Plan siehst du im Wochenplan.</p><div class="actions"><button class="btn" data-act="tab" data-tab="plan">Zum Wochenplan</button></div></div>';
-  var oben=krankFormHtml()+krankBlockHtml(krankEinsaetze,cache);
+  var oben=zeitFaelleHtml()+krankFormHtml()+krankBlockHtml(krankEinsaetze,cache);
   return banner()+'<div class="toolbar">'+wochenNav(ws)+'<span class="spacer"></span><button type="button" class="btn primary" data-act="krank-form" aria-expanded="'+!!ui.krank+'">Krank melden</button></div>'+oben+seg+body;
 }
 
@@ -991,7 +1255,7 @@ function teamErgebnis(){
     +'<div class="gridwrap"><table class="ov-t team-t"><thead><tr><th scope="col">Name</th><th scope="col">Funktion</th><th scope="col">Monatsstunden</th><th scope="col">Geplant im '+esc(monatName(teamMonat()))+'</th><th scope="col">Fester Mitarbeiter in</th><th scope="col">Vertreter in</th><th scope="col">Springer</th></tr></thead><tbody>'
     +l.map(function(e){
       var cl=isCleaner(e),o=teamObjekteVon(cx.ix,e),st=o.st,vt=o.vt,zu=o.zu;
-      return '<tr data-act="team-open" data-id="'+e.id+'"><td data-l="Name"><button type="button" class="ov-link" data-act="team-open" data-id="'+e.id+'">'+esc(e.name)+'</button></td>'
+      return '<tr data-act="team-open" data-id="'+e.id+'"><td data-l="Name">'+karteLink('emp',e.id,e.name)+'</td>'
         +'<td data-l="Funktion">'+(cl?'Reinigung':'Außendienst')+'</td>'
         +'<td class="num" data-l="Monatsstunden">'+formatZahl(e.monthHours)+' h</td>'
         +'<td data-l="Geplant">'+teamGeplant(e,cx)+'</td>'
@@ -1090,7 +1354,7 @@ function siteTable(){
   var team=function(ids){return ovHas(ids)?ovNames(ids,4):ovTag('fehlt','s')};
   return ovCount(l.length,state.sites.length,'Objekten')+'<div class="gridwrap"><table class="ov-t"><thead><tr><th scope="col">Objekt</th><th scope="col">Arbeitszeiten</th><th scope="col">Feste Mitarbeiter</th><th scope="col">Vertreter</th><th scope="col">Nächster Schließtag</th></tr></thead><tbody>'+l.map(function(s){
     var ht=siteHoursText(s),nc=nextClosure(s);
-    return '<tr data-act="site-open" data-id="'+s.id+'"><td data-l="Objekt"><button type="button" class="ov-link" data-act="site-open" data-id="'+s.id+'">'+esc(s.name)+'</button>'+(s.address?'<small class="addr">'+esc(s.address)+'</small>':'')+'</td>'
+    return '<tr data-act="site-open" data-id="'+s.id+'"><td data-l="Objekt">'+karteLink('site',s.id,s.name)+(s.address?'<small class="addr">'+esc(s.address)+'</small>':'')+'</td>'
       +'<td data-l="Zeiten">'+(ht?esc(ht):'<span class="muted">\u2013</span>')+'</td><td data-l="Feste Mitarbeiter">'+team(s.staff)+'</td><td data-l="Vertreter">'+team(s.subs)+'</td><td data-l="Schließtag">'+(nc?esc(nc):'<span class="muted">\u2013</span>')+'</td></tr>';
   }).join('')+'</tbody></table></div>';
 }
@@ -1107,7 +1371,7 @@ function siteForm(s){
     return '<label><input type="checkbox" data-f="'+kind+'" data-id="'+s.id+'" value="'+e.id+'"'+(on?' checked':'')+'> '+esc(e.name)+'</label>';
   }).join('')||'<span class="muted small">Noch niemand dieser Funktion angelegt (Reiter „Mitarbeitende“).</span>'};
   return '<article class="site-card"><div class="site-head"><label>Objektname<input data-f="site-name" data-id="'+s.id+'" value="'+esc(s.name)+'" maxlength="60"></label><label>Adresse (nur eine)<input data-f="site-addr" data-id="'+s.id+'" value="'+esc(s.address||'')+'" maxlength="120" autocomplete="off"></label><label>Notiz<input data-f="site-note" data-id="'+s.id+'" value="'+esc(s.note||'')+'" maxlength="120"></label></div>'
-      +'<fieldset><legend>Arbeitszeiten (leer = kein Einsatz an dem Tag)</legend><div class="hours">'+[0,1,2,3,4,5,6].map(function(i){var h=(s.hours||[])[i]||{start:'',end:''};return '<div class="hrow"><span>'+DAYS[i]+'</span><input type="time" step="900" aria-label="'+DAYS[i]+' von" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="start" value="'+h.start+'"><input type="time" step="900" aria-label="'+DAYS[i]+' bis" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="end" value="'+h.end+'"></div>'}).join('')+'</div><div class="actions-row" style="margin-top:8px"><button class="btn" data-act="hours-mf" data-id="'+s.id+'">Zeiten von Montag auf Mo\u2013Fr kopieren</button></div></fieldset>'
+      +'<fieldset><legend>Arbeitszeiten (leer = kein Einsatz an dem Tag)</legend><div class="hours">'+[0,1,2,3,4,5,6].map(function(i){var h=(s.hours||[])[i]||{start:'',end:''};return '<div class="hrow"><span>'+DAYS[i]+'</span><input type="time" step="900" aria-label="'+DAYS[i]+' von" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="start" value="'+h.start+'"><input type="time" step="900" aria-label="'+DAYS[i]+' bis" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="end" value="'+h.end+'"></div>'}).join('')+'</div><div class="actions-row" style="margin-top:8px"><button class="btn" data-act="hours-mf" data-id="'+s.id+'">Zeiten von Montag auf Mo\u2013Fr kopieren</button></div><p class="small muted" id="zeitHinweis" aria-live="polite">'+esc(zeitFallHinweis(s.id))+'</p></fieldset>'
       +'<fieldset><legend>Feste Mitarbeiter ('+(s.staff||[]).filter(empById).length+')</legend><div class="ov-tags">'+roleChips(s,'staff','u')+'</div></fieldset>'
       +'<fieldset><legend>Vertreter ('+(s.subs||[]).filter(empById).length+')</legend><div class="ov-tags">'+roleChips(s,'subs','')+'</div></fieldset>'
       +ovPicker('Reinigungskraft hinzufügen','site',s.id,sitePickHtml(s))
@@ -1148,7 +1412,7 @@ function siteDlgHtml(id){
 /* Gemeinsamer Dialog für Objekt (kind „site“) und Person (kind „emp“); ui.ovDlg = {kind,id} */
 function ovDlgHtml(d){return d.kind==='site'?siteDlgHtml(d.id):teamDlgHtml(d.id)}
 function openOvDlg(kind,id){
-  ui.ovDlg={kind:kind,id:id};ui.ovPick='';
+  ui.ovDlg={kind:kind,id:id};ui.ovPick='';if(kind==='site')ui.ovDlg.zeiten=zeitDialogStand(id);
   openModal(ovDlgHtml(ui.ovDlg));
   var sh=$('#modal .sheet');if(sh)sh.classList.add('ov-w');
 }
@@ -1158,9 +1422,239 @@ function refreshOvDlg(){
   if(!ui.ovDlg||m.hidden||!sh||!sh.querySelector('[data-ovdlg="'+ui.ovDlg.kind+'"]'))return;
   var h=ovDlgHtml(ui.ovDlg);if(h===null){ui.ovDlg=null;closeModal();return}
   var top=sh.scrollTop,ae=document.activeElement,inPick=ae&&ae.closest&&ae.closest('.ov-pickbox');
-  sh.innerHTML=h;sh.scrollTop=top;
+  sh.innerHTML=h;sh.scrollTop=top;dlgBenennen(sh);
   if(inPick){var pi=sh.querySelector('[data-f="ov-pick"]');if(pi)pi.focus()}
 }
+
+/* ---------- Befehlspalette ---------- */
+/* ui.pal: offene Palette {q, aktiv, liste}; Combobox mit Listbox wie bei „Krank melden“. Nur UI-Zustand. */
+ui.pal=null;
+var PAL_MAX=8;
+function palTaste(){return /Mac|iPhone|iPad/.test(navigator.platform||'')?'\u2318K':'Strg K'}
+function palFunktion(e){return (isCleaner(e)?'Reinigungskraft':'Außendienstmitarbeiter')+(e.springer?' · Springer':'')}
+/* „Rückgängig“ steht am Ende der Aktionen, damit Strg/⌘+K und Enter nie versehentlich etwas zurücknimmt. */
+function palAllgemein(){
+  var kw='KW '+isoWeek(ui.week),letzte=verlauf[verlauf.length-1];
+  return [
+    {t:'Krank melden',s:'in „Zu tun“',run:function(){karteKrank('')}},
+    {t:'Urlaub eintragen',s:'Reiter „Abwesenheiten“',run:urlaubImReiter},
+    {t:'Einsatz hinzufügen',s:'in '+kw,run:function(){karteNeuerEinsatz('','')}},
+    {t:'Woche kopieren',s:kw+' in die nächste Woche',run:wocheKopieren},
+    {t:'Fehlende Einsätze ergänzen',s:kw+', aus den Objektdaten',run:fehlendeErgaenzen}
+  ].concat(letzte?[{t:'Rückgängig: '+letzte.label,s:'Strg/⌘+Z',run:function(){rueckgaengig()}}]:[]);
+}
+/* Treffer in den Gruppen Personen, Objekte, Aktionen, je höchstens PAL_MAX. Leerer Suchtext: nur die allgemeinen Aktionen. */
+function palTreffer(q){
+  var n=q.trim().toLowerCase(),hat=function(t){return t.toLowerCase().indexOf(n)>-1},allg=palAllgemein(),out=[],akt=[];
+  var gruppe=function(g,l){l.slice(0,PAL_MAX).forEach(function(x){x.g=g;out.push(x)})};
+  if(!n){gruppe('Aktionen',allg);return out}
+  var ps=state.employees.filter(function(e){return hat(e.name)}).sort(ovBy),ss=state.sites.filter(function(s){return hat(s.name+' '+(s.address||''))}).sort(ovBy);
+  gruppe('Personen',ps.map(function(e){return {t:e.name,s:palFunktion(e),run:function(){karteOeffnen('emp',e.id)}}}));
+  gruppe('Objekte',ss.map(function(s){return {t:s.name,s:s.address||'',run:function(){karteOeffnen('site',s.id)}}}));
+  ps.slice(0,2).forEach(function(e){
+    akt.push({t:'Krank melden: '+e.name,run:function(){karteKrank(e.id)}},{t:'Urlaub eintragen: '+e.name,run:function(){karteOeffnen('emp',e.id,'urlaub')}});
+    if(isCleaner(e))akt.push({t:'Einsatz hinzufügen: '+e.name,run:function(){karteNeuerEinsatz('',e.id)}});
+  });
+  ss.slice(0,2).forEach(function(s){
+    akt.push({t:'Arbeitszeiten ändern: '+s.name,run:function(){karteOeffnen('site',s.id,'zeiten')}},{t:'Einsatz hinzufügen: '+s.name,run:function(){karteNeuerEinsatz(s.id,'')}});
+  });
+  gruppe('Aktionen',akt.concat(allg.filter(function(a){return hat(a.t)})));
+  return out;
+}
+function palOeffnen(){
+  ui.pal={q:'',aktiv:0,liste:[]};
+  openModal('<h2 class="sr" id="palT">Suchen</h2><div class="pal"><input type="search" class="pal-q" data-f="pal-q" placeholder="Person, Objekt oder Aktion …" aria-label="Person, Objekt oder Aktion suchen" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="palListe" aria-expanded="true"><ul class="pal-liste" id="palListe" role="listbox" aria-label="Treffer"></ul><p class="muted small pal-hint">↑ ↓ wählen · Enter ausführen · Esc schließen</p></div>');
+  var sh=$('#modal .sheet');if(sh)sh.classList.add('pal-sheet');
+  palZeigen();
+  var q=$('#modal .pal-q');if(q)q.focus();
+}
+function palOffen(){return !$('#modal').hidden&&!!$('#modal .pal-q')}
+/* Schreibt nur die Trefferliste neu (nicht render()), damit Fokus und Cursor im Suchfeld bleiben. */
+function palZeigen(){
+  var P=ui.pal,ul=$('#palListe'),q=$('#modal .pal-q');if(!P||!ul||!q)return;
+  P.liste=palTreffer(P.q);P.aktiv=Math.max(0,Math.min(P.aktiv,P.liste.length-1));
+  var g='',html='';
+  P.liste.forEach(function(x,i){
+    if(x.g!==g){if(g)html+='</ul></li>';g=x.g;html+='<li role="presentation"><ul class="pal-gruppe" role="group" aria-labelledby="palG'+i+'"><li class="pal-g" id="palG'+i+'" role="presentation">'+esc(x.g)+'</li>'}
+    html+='<li class="pal-opt" role="option" id="palOpt'+i+'" aria-selected="'+(i===P.aktiv)+'" data-act="pal-pick" data-i="'+i+'"><span class="pal-t">'+esc(x.t)+'</span>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</li>';
+  });
+  ul.innerHTML=P.liste.length?html+'</ul></li>':'<li class="muted small pal-leer" role="presentation">Nichts gefunden</li>';
+  if(P.liste.length)q.setAttribute('aria-activedescendant','palOpt'+P.aktiv);else q.removeAttribute('aria-activedescendant');
+  var a=document.getElementById('palOpt'+P.aktiv);if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'});
+}
+/* Tastatur im Suchfeld: Pfeile wählen, Enter führt aus; Escape schließt den Dialog (allgemeiner Handler). */
+function palTasteGedrueckt(ev){
+  var P=ui.pal,n=P.liste.length;
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();if(n)P.aktiv=(P.aktiv+(ev.key==='ArrowDown'?1:n-1))%n;palZeigen()}
+  else if(ev.key==='Enter'){ev.preventDefault();palAusfuehren(P.aktiv)}
+}
+function palAusfuehren(i){var x=ui.pal&&ui.pal.liste[i];if(!x)return;ui.pal=null;closeModal();x.run()}
+
+/* ---------- Karten: Personenkarte und Objektkarte als eigene Seite ---------- */
+/* ui.karte: offene Karte {kind: 'emp'|'site', id}; ui.kartenStapel: vorherige Karten für „Zurück zu …“.
+   ui.tab bleibt der Reiter, aus dem die erste Karte geöffnet wurde: die Seitenleiste markiert ihn, „Zurück“ führt am Ende dorthin.
+   ui.urlaub: Person mit offenem Formular „Urlaub eintragen“; ui.zeiten: offenes Formular „Arbeitszeiten ändern“ {siteId, hours}. Nur UI-Zustand. */
+ui.karte=null;ui.kartenStapel=[];ui.urlaub=null;ui.zeiten=null;
+function karteObjekt(k){return k?(k.kind==='emp'?empById(k.id):k.kind==='site'?siteById(k.id):null):null}
+function karteLink(kind,id,name,cls){return '<button type="button" class="ov-link'+(cls?' '+cls:'')+'" data-act="karte" data-kind="'+kind+'" data-id="'+esc(id)+'">'+esc(name)+'</button>'}
+function karteSchliessen(){ui.karte=null;ui.kartenStapel=[];ui.urlaub=null;ui.zeiten=null}
+/* fokus: 'urlaub' öffnet das Urlaubsformular der Personenkarte, 'zeiten' das Formular „Arbeitszeiten ändern“ der Objektkarte.
+   ausloeser: das angeklickte Element (Safari fokussiert Buttons beim Klick nicht); sonst das fokussierte.
+   Jede Karte merkt in von, woher sie geöffnet wurde (Name als Fokusschlüssel, Scrollstand), damit „Zurück“ dorthin zurückführt. */
+function karteHerkunft(ausloeser){
+  var a=ausloeser||document.activeElement,se=document.scrollingElement||document.documentElement,gr=$('main .plan-grid');
+  return {
+    fokus:a&&a!==document.body&&document.contains(a)?fokusSchluessel(a):null,
+    seite:se.scrollTop,
+    raster:gr?{x:gr.scrollLeft,y:gr.scrollTop}:null
+  };
+}
+function karteHerkunftWiederherstellen(von,fallback){
+  var z=von&&von.fokus?fokusFinden(von.fokus):null;
+  if(!z)z=fallback();
+  if(z){if(z.id==='karteT'||z.matches('h1'))z.setAttribute('tabindex','-1');z.focus()}
+  if(!von)return;
+  var se=document.scrollingElement||document.documentElement,gr=$('main .plan-grid');
+  se.scrollTop=von.seite;
+  if(gr&&von.raster){gr.scrollLeft=von.raster.x;gr.scrollTop=von.raster.y}
+}
+function karteOeffnen(kind,id,fokus,ausloeser){
+  var neu={kind:kind,id:id};if(!karteObjekt(neu))return;
+  var imDialog=!$('#modal').hidden;
+  if(imDialog)closeModal();
+  var gleiche=ui.karte&&ui.karte.kind===kind&&ui.karte.id===id;
+  if(gleiche)neu=ui.karte;
+  else{neu.von=karteHerkunft(imDialog?null:ausloeser);if(ui.karte)ui.kartenStapel.push(ui.karte)}
+  ui.karte=neu;ui.urlaub=fokus==='urlaub'?id:null;ui.zeiten=fokus==='zeiten'?zeitenStart(id):null;
+  render();
+  var ziel=fokus==='zeiten'?$('form[data-form="zeiten"] input'):fokus==='urlaub'?$('form[data-form="urlaub"] [name="from"]'):$('#karteT');
+  if(ziel)ziel.focus();
+  var se=document.scrollingElement||document.documentElement;se.scrollTop=0;
+}
+function karteZurueck(){
+  var von=ui.karte&&ui.karte.von;
+  ui.karte=null;
+  while(ui.kartenStapel.length&&!ui.karte){var k=ui.kartenStapel.pop();if(karteObjekt(k))ui.karte=k}
+  ui.urlaub=null;ui.zeiten=null;render();
+  karteHerkunftWiederherstellen(von,function(){return $('#karteT')||$('#view h1')});
+}
+function karteZurueckZiel(){var o=karteObjekt(ui.kartenStapel[ui.kartenStapel.length-1]),t=TABS.find(function(x){return x[0]===ui.tab});return o?o.name:t?t[1]:''}
+function karteSeite(){
+  var k=ui.karte,o=karteObjekt(k);if(!o){karteSchliessen();return null}
+  return '<nav class="karte-zurueck" aria-label="Zurück"><button type="button" class="ov-link" data-act="karte-zurueck"><span aria-hidden="true">← </span>Zurück zu '+esc(karteZurueckZiel())+'</button></nav>'
+    +'<header class="pagehead"><div class="pagehead-text"><h1 id="karteT" tabindex="-1">'+esc(o.name)+'</h1><p>'+(k.kind==='emp'?'Personenkarte':'Objektkarte')+'</p></div>'+undoHtml()+'</header>'
+    +banner()+(k.kind==='emp'?personKarte(o):objektKarte(o));
+}
+/* Woche als 7-Tage-Streifen; tag(d) liefert den Inhalt eines Tages. Wochenwechsel wie im Wochenplan (ui.week). */
+function karteWoche(tag){
+  var heute=iso(new Date());
+  return '<section class="karte-sec" aria-labelledby="karteWocheT"><h2 id="karteWocheT">Woche</h2><div class="toolbar">'+wochenNav(ui.week)+'</div><ol class="karte-woche">'+[0,1,2,3,4,5,6].map(function(i){
+    var d=addDays(ui.week,i),fe=feiertagAm(d);
+    return '<li class="karte-tag'+(d===heute?' today':'')+'"><span class="karte-dh">'+DAYS[i]+' '+fmtD(d)+(d===heute?' · heute':'')+'</span> '+(fe?'<span class="feiertag-name">'+esc(fe)+'</span> ':'')+tag(d)+'</li>';
+  }).join('')+'</ol></section>';
+}
+function karteDaten(titel,zeilen){return '<section class="panel karte-sec"><h2>'+titel+'</h2><dl class="karte-kv">'+zeilen.map(function(z){return '<dt>'+z[0]+'</dt><dd>'+z[1]+'</dd>'}).join('')+'</dl></section>'}
+function karteObjektLinks(l){return l.length?l.slice().sort(ovBy).map(function(s){return karteLink('site',s.id,s.name)}).join(', '):'<span class="muted">–</span>'}
+function kartePersonLinks(ids){var l=(ids||[]).map(empById).filter(Boolean).sort(ovBy);return l.length?l.map(function(e){return karteLink('emp',e.id,e.name)}).join(', '):'<span class="muted">niemand</span>'}
+/* Einsatz einer Person im Streifen: Zeit und Objekt, Status als Wort. Öffnet den Einsatz wie im Wochenplan. */
+function karteChip(s,A){
+  var st=siteById(s.siteId),bad=A.bad.has(s.id)||A.over.has(s.empId),noetig=todoBraucht(s),par=s.forId?state.shifts.find(function(x){return x.id===s.forId}):null,pe=par?empById(par.empId):null;
+  return '<button type="button" class="chip'+(bad?' bad':'')+'" data-act="edit" data-id="'+s.id+'"><span class="t">'+s.start+'–'+s.end+'</span>'+esc(st?st.name:'?')
+    +(par?' <small class="vt">Vertretung für '+esc(pe?pe.name:'?')+'</small>':'')+(noetig?' <small class="st">Vertretung nötig</small>':bad?' <small class="st">Konflikt</small>':'')+'</button>';
+}
+function personKarte(e){
+  var ws=ui.week,we=addDays(ws,6),A=analyseWoche(ws),heute=iso(new Date()),cl=isCleaner(e),o=teamObjekteVon(teamIndex(),e);
+  var ym=addDays(ws,3).slice(0,7),geplant=geplanteMinutenImMonat(e.id,ym),frei=monatsMinuten(e)-geplant,pct=Math.min(100,geplant/Math.max(monatsMinuten(e),1)*100);
+  var eigene=state.shifts.filter(function(s){return s.empId===e.id&&s.date>=ws&&s.date<=we}).sort(function(a,b){return (a.date<b.date?-1:a.date>b.date?1:0)||tmin(a.start)-tmin(b.start)});
+  var tag=function(d){
+    var l=eigene.filter(function(s){return s.date===d}),ab=absOn(e.id,d);
+    return [ab?'<span class="tag">'+absIcon(ab)+esc(planLabel(ab))+'</span>':''].concat(l.map(function(s){return karteChip(s,A)}),!ab&&!l.length?'<span class="muted small">–</span>':'').filter(Boolean).join(' ');
+  };
+  var akt='<div class="actions-row karte-akt"><button type="button" class="btn primary" data-act="karte-krank" data-id="'+e.id+'">Krank melden</button><button type="button" class="btn" data-act="karte-urlaub" data-id="'+e.id+'" aria-expanded="'+(ui.urlaub===e.id)+'">Urlaub eintragen</button>'
+    +(cl?'<button type="button" class="btn" data-act="karte-neu" data-emp="'+e.id+'">Einsatz hinzufügen</button>':'')+'<span class="spacer"></span><button type="button" class="btn" data-act="team-open" data-id="'+e.id+'">Person bearbeiten …</button></div>';
+  var abl=state.absences.filter(function(a){return a.empId===e.id&&a.to>=heute}).sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0});
+  var abwesend='<section class="panel karte-sec"><h2>Abwesenheiten</h2>'+(abl.length?'<ul class="karte-liste">'+abl.map(function(a){return '<li>'+absIcon(a)+'<span>'+esc(artLabel(a))+' <span class="num muted">'+fmtD(a.from)+'–'+fmtFull(a.to)+'</span></span><button type="button" class="btn sm danger" data-act="del-abs" data-id="'+a.id+'">Löschen <span class="sr">'+esc(artLabel(a)+' '+fmtD(a.from)+'–'+fmtFull(a.to))+'</span></button></li>'}).join('')+'</ul>':'<p class="muted small karte-m0">Keine aktuellen oder geplanten Abwesenheiten.</p>')+'</section>';
+  var stunden='<section class="panel karte-sec"><h2>Monatsstunden</h2><div class="load"><span>'+esc(monatName(ym))+'</span><div class="bar'+(frei<0?' over':'')+'" role="img" aria-label="'+fmtH(geplant)+' von '+formatZahl(e.monthHours)+' Stunden geplant"><i style="width:'+pct+'%"></i></div><span class="num">'+fmtH(geplant)+' / '+formatZahl(e.monthHours)+' h</span></div>'
+    +'<p class="small karte-m0">'+(frei>=0?'Frei im '+esc(monatName(ym))+': <b class="num">'+fmtH(frei)+' h</b>':'<span class="over">Überbucht im '+esc(monatName(ym))+' um '+fmtH(-frei)+' h</span>')+'</p></section>';
+  var objekte=karteDaten('Objekte',cl?[['Fester Mitarbeiter in',karteObjektLinks(o.st)],['Vertreter in',karteObjektLinks(o.vt)]]:[['Zuständig für',karteObjektLinks(o.zu)]]);
+  return '<p class="karte-meta">'+esc(palFunktion(e))+' · '+formatZahl(e.monthHours)+' h Monatsstunden</p>'+akt+(ui.urlaub===e.id?urlaubFormHtml(e):'')+karteWoche(tag)+'<div class="karte-cols">'+stunden+abwesend+objekte+'</div>';
+}
+function objektKarte(s){
+  var ws=ui.week,we=addDays(ws,6),A=analyseWoche(ws),ht=siteHoursText(s),nc=nextClosure(s),offen=!!(ui.zeiten&&ui.zeiten.siteId===s.id);
+  var liste=state.shifts.filter(function(x){return x.siteId===s.id&&x.date>=ws&&x.date<=we});
+  var tag=function(d){
+    var cl=closedOn(s.id,d),l=liste.filter(function(x){return x.date===d}).sort(function(a,b){return tmin(a.start)-tmin(b.start)});
+    return (cl?'<div class="cl">Geschlossen'+(cl.note?'<small>'+esc(cl.note)+'</small>':'')+'</div>':'')+(l.length?cellChips(l,A):'<span class="muted small">–</span>');
+  };
+  var akt='<div class="actions-row karte-akt"><button type="button" class="btn'+(offen?'':' primary')+'" data-act="karte-zeiten" data-id="'+s.id+'" aria-expanded="'+offen+'">Arbeitszeiten ändern</button><button type="button" class="btn" data-act="karte-neu" data-site="'+s.id+'">Einsatz hinzufügen</button><span class="spacer"></span><button type="button" class="btn" data-act="site-open" data-id="'+s.id+'">Objekt bearbeiten …</button></div>';
+  var daten=karteDaten('Objektdaten',[['Adresse',s.address?esc(s.address):'<span class="muted">–</span>'],['Arbeitszeiten',ht?'<span class="num">'+esc(ht)+'</span>':'<span class="muted">keine</span>'],['Feste Mitarbeiter',kartePersonLinks(s.staff)],['Vertreter',kartePersonLinks(s.subs)],['Zuständiger Außendienst',kartePersonLinks(s.field)],['Nächster Schließtag',nc?esc(nc):'<span class="muted">–</span>']]);
+  return (s.address?'<p class="karte-meta">'+esc(s.address)+'</p>':'')+akt+(offen?zeitenFormHtml(s):'')+karteWoche(tag)+'<div class="karte-cols">'+daten+'</div>';
+}
+/* Aktionen der Karten nutzen die vorhandenen Abläufe. Krank melden: „Zu tun“ mit vorausgefülltem Formular. */
+function karteKrank(empId){
+  var e=empId?empById(empId):null,h=iso(new Date());
+  if(!$('#modal').hidden)closeModal();
+  karteSchliessen();ui.tab='todo';ui.krank={q:e?e.name:'',emp:e?e.id:'',from:h,to:h,aktiv:0,offen:false};
+  render();krankFeldFokus(e?'to':'q');
+}
+/* Einsatz hinzufügen: Einsatz-Dialog für heute (falls in der gewählten Woche, sonst Montag), am Objekt oder im ersten Objekt der Person. */
+function karteNeuerEinsatz(siteId,empId){
+  var h=iso(new Date()),d=h>=ui.week&&h<=addDays(ui.week,6)?h:ui.week,hat=function(k){return function(s){return (s[k]||[]).indexOf(empId)>-1}};
+  var site=siteById(siteId)||(empId?state.sites.slice().sort(ovBy).find(hat('staff'))||state.sites.slice().sort(ovBy).find(hat('subs')):null)||state.sites.slice().sort(ovBy)[0];
+  if(!site)return;
+  if(!$('#modal').hidden)closeModal();
+  einsatzNeu(site.id,d,empId?[empId]:undefined);
+}
+/* Urlaub eintragen ohne Person (Palette): Formular im Reiter „Abwesenheiten“, Art Urlaub ist vorgewählt. */
+function urlaubImReiter(){karteSchliessen();ui.tab='abs';render();var f=$('form[data-form="abs"] [name="emp"]');if(f)f.focus()}
+function urlaubFormHtml(e){
+  var h=iso(new Date());
+  return '<form class="panel karte-form" data-form="urlaub" data-emp="'+e.id+'" aria-labelledby="urlaubT" autocomplete="off"><h2 id="urlaubT">Urlaub eintragen: '+esc(e.name)+'</h2><div class="krank-felder"><label>Von<input type="date" name="from" value="'+h+'" required></label><label>Bis (einschließlich)<input type="date" name="to" value="'+h+'" required></label><button class="btn primary" type="submit">Eintragen</button><button class="btn" type="button" data-act="karte-urlaub" data-id="'+e.id+'">Abbrechen</button></div><div class="err" id="urlaubErr" role="alert"></div></form>';
+}
+/* Gemeinsamer Ablauf „Abwesenheit eintragen“ (Krank melden, Reiter „Abwesenheiten“, Personenkarte): bei Überschneidung die Rückfrage
+   (absDecision), sonst direkt speichern. danach(vorab, fokus) zeigt Ergebnis und setzt den Fokus; fokus: war der Fokus im Formular bzw. im Dialog. */
+function abwesenheitEintragen(cand,fokusImFormular,danach){
+  if(absUeberschneidet(cand.empId,cand.from,cand.to)){absDecision(cand,false,danach);return}
+  merke(abwesenheitText(cand,false));absInsert(cand,false);danach('',fokusImFormular);
+}
+/* Wie „Krank melden“: bei Überschneidung die Rückfrage zum Zusammenlegen, danach Meldung mit den betroffenen Einsätzen. */
+function urlaubEintragen(f){
+  var eid=f.dataset.emp,fd=new FormData(f),von=fd.get('from'),bis=fd.get('to'),err=$('#urlaubErr'),e=empById(eid);if(!e)return;
+  if(!von||!bis){err.textContent='Bitte „Von“ und „Bis“ ausfüllen.';return}
+  if(bis<von){err.textContent='„Bis“ darf nicht vor „Von“ liegen.';return}
+  var cand={id:uid(),empId:eid,type:'urlaub',from:von,to:bis};
+  abwesenheitEintragen(cand,f.contains(document.activeElement),function(vorab){
+    var n=krankBetroffen(eid,von,bis).length;ui.urlaub=null;save();render();
+    var ziel=$('main [data-act="karte-urlaub"]')||$('#karteT');if(ziel)ziel.focus();
+    toast((vorab?vorab+' ':'')+'Urlaub eingetragen: '+e.name+', '+fmtD(von)+'–'+fmtFull(bis)+'. '+(n?krankAnzahl(n)+' Siehe „Zu tun“.':'Keine Einsätze betroffen.'));
+  });
+}
+/* Arbeitszeiten ändern auf der Objektkarte: Formular über ui.zeiten, gespeichert mit zeitenSpeichern. */
+function zeitenStart(id){var s=siteById(id);return {siteId:id,hours:normHours(s&&s.hours)}}
+function zeitenFormHtml(s){
+  var Z=ui.zeiten;
+  return '<form class="panel karte-form" data-form="zeiten" data-id="'+s.id+'" aria-labelledby="zeitenT" autocomplete="off"><h2 id="zeitenT">Arbeitszeiten ändern</h2><p class="muted small karte-m0">Leer = kein Einsatz an dem Tag.</p><div class="hours">'
+    +Z.hours.map(function(h,i){return '<div class="hrow"><span>'+DAYS[i]+'</span><input type="time" step="900" aria-label="'+DAYS[i]+' von" data-f="zeiten-h" data-day="'+i+'" data-k="start" value="'+h.start+'"><input type="time" step="900" aria-label="'+DAYS[i]+' bis" data-f="zeiten-h" data-day="'+i+'" data-k="end" value="'+h.end+'"></div>'}).join('')
+    +'</div><div class="actions-row"><button type="button" class="btn sm" data-act="zeiten-mf">Montag auf Mo–Fr kopieren</button></div>'
+    +'<div id="zeitenWirkung" class="muted small" aria-live="polite">'+esc(zeitAenderungHinweis(s.id,Z.hours))+'</div><div class="err" id="zeitenErr" role="alert"></div><div class="actions-row"><button class="btn primary" type="submit">Speichern</button><button class="btn" type="button" data-act="karte-zeiten" data-id="'+s.id+'">Abbrechen</button></div></form>';
+}
+function zeitenFehler(hours){
+  for(var i=0;i<7;i++){var h=hours[i];
+    if(!h.start!==!h.end)return 'Bitte für '+DAYS[i]+' Beginn und Ende angeben oder beides leer lassen.';
+    if(h.start&&tmin(h.end)<=tmin(h.start))return 'Das Ende muss nach dem Beginn liegen ('+DAYS[i]+').';
+  }
+  return '';
+}
+/* Speichert neue Arbeitszeiten (wie im Objekt-Dialog über normHours).
+   Ticket 04 setzt hier an: bisherige Zeiten (normHours(s.hours) vor dem Überschreiben) mit neu vergleichen, betroffene Einsätze ermitteln und den Fall „Arbeitszeiten geändert“ in „Zu tun“ anlegen. */
+function zeitenSpeichern(s,neu){
+  var alt=zeitenKopie(s.hours);
+  merke('Arbeitszeiten geändert: '+s.name);s.hours=normHours(neu);ui.zeiten=null;
+  var z=zeitAenderungMerken(s,alt,s.hours);
+  save();render();toast('Arbeitszeiten von '+s.name+' gespeichert.'+(z.n?' Neuer Fall in „Zu tun“: '+z.n+(z.n===1?' Einsatz':' Einsätze')+' anpassen.':''));
+  var b=$('main [data-act="karte-zeiten"]');if(b)b.focus();
+}
+function zeitenWirkungAkt(){var b=$('#zeitenWirkung'),Z=ui.zeiten;if(b&&Z)b.textContent=zeitAenderungHinweis(Z.siteId,Z.hours)}
 
 function viewAbs(){
   if(!state.employees.length)return banner()+'<div class="panel empty"><h2>Keine Mitarbeitenden</h2><p>Lege zuerst Mitarbeitende an, dann kannst du Urlaub und Krankheit eintragen.</p><div class="actions"><button class="btn primary" data-act="tab" data-tab="emp">Mitarbeitende anlegen</button></div></div>';
@@ -1293,7 +1787,7 @@ function renderTabs(){
 }
 function pageHead(){
   var t=TABS.find(function(x){return x[0]===ui.tab});
-  return t?'<header class="pagehead"><h1>'+esc(t[1])+'</h1><p>'+HEADS[ui.tab]+'</p></header>':'';
+  return t?'<header class="pagehead"><div class="pagehead-text"><h1 tabindex="-1">'+esc(t[1])+'</h1><p>'+HEADS[ui.tab]+'</p></div>'+undoHtml()+'</header>':'';
 }
 function absIconT(t,raw){
   var k=t==='schliess'?'schliess':t==='urlaub'?'urlaub':((state.hideSick&&!raw)?'neutral':'krank');
@@ -1586,6 +2080,34 @@ function genWeek(gws){
   return {made:made,gaps:gaps,nohrs:nohrs};
 }
 function genMsg(r){return (r.made?r.made+(r.made===1?' Einsatz':' Eins\u00e4tze')+' angelegt':'Nichts Neues angelegt')+(r.gaps?'. '+r.gaps+(r.gaps===1?' L\u00fccke':' L\u00fccken')+' wegen Abwesenheit als '+(r.gaps===1?'offener Einsatz':'offene Einsätze'):'')+(r.nohrs?'. '+r.nohrs+(r.nohrs===1?' Objekt hat':' Objekte haben')+' keine Arbeitszeiten':'')}
+/* Montag auf Dienstag bis Freitag kopieren (Formular auf der Karte und Objekt-Dialog); false, wenn Montag leer ist. Mit pruefen nur prüfen. */
+function montagKopieren(hours,pruefen){
+  var mo=hours[0];if(!mo.start||!mo.end)return false;
+  if(!pruefen)for(var i=1;i<5;i++)hours[i]={start:mo.start,end:mo.end};
+  return true;
+}
+/* Die beiden Wochenaktionen: Buttons im Wochenplan und Befehlspalette rufen dieselben Funktionen auf. */
+function fehlendeErgaenzen(){
+  merke('Fehlende Einsätze ergänzt (KW '+isoWeek(ui.week)+')');
+  var r=genWeek(ui.week);if(r.made||r.gaps){state.autoDone=state.autoDone||{};state.autoDone[ui.week]=1}
+  save();render();toast(genMsg(r));
+}
+function wocheKopieren(){
+  var ws=ui.week,we=addDays(ws,6),c=0;
+  merke('Woche kopiert (KW '+isoWeek(ws)+' → KW '+isoWeek(addDays(ws,7))+')');
+  var map={},inW=state.shifts.filter(function(s){return s.date>=ws&&s.date<=we});
+  inW.filter(function(s){return !s.forId}).forEach(function(s){
+    var d=addDays(s.date,7);
+    var ex=state.shifts.find(function(x){return !x.forId&&x.date===d&&x.siteId===s.siteId&&x.empId===s.empId&&x.start===s.start&&x.end===s.end});
+    if(ex){map[s.id]=ex.id;return}
+    var nid=uid();map[s.id]=nid;state.shifts.push({id:nid,siteId:s.siteId,date:d,start:s.start,end:s.end,empId:s.empId});c++;
+  });
+  inW.filter(function(s){return s.forId&&map[s.forId]}).forEach(function(s){
+    var dup=state.shifts.some(function(x){return x.forId===map[s.forId]&&x.empId===s.empId});
+    if(!dup){state.shifts.push({id:uid(),siteId:s.siteId,date:addDays(s.date,7),start:s.start,end:s.end,empId:s.empId,forId:map[s.forId]});c++}
+  });
+  save();toast(c?c+' Einsätze in die nächste Woche kopiert':'Nichts zu kopieren');
+}
 function ensureWeek(ws){
   if(!state.auto)return;
   var cur=monday(iso(new Date()));
@@ -1598,21 +2120,66 @@ function ensureWeek(ws){
   if(r.made||r.gaps){state.autoDone[ws]=1;save();toast('Woche automatisch aus den Objektdaten bef\u00fcllt: '+genMsg(r))}
 }
 function render(){
-  kenntCacheLeeren();
+  kenntCacheLeeren();zeitFaelleAufraeumen();
   if((ui.tab==='plan'||ui.tab==='todo')&&state.sites.length&&cleaners().length)ensureWeek(ui.week);
   renderTabs();
-  $('#view').innerHTML=pageHead()+(ui.tab==='todo'?viewTodo():ui.tab==='plan'?viewPlan():ui.tab==='emp'?viewEmp():ui.tab==='abs'?viewAbs():ui.tab==='spr'?viewSpr():ui.tab==='site'?viewSite():viewData());
+  var karte=ui.karte?karteSeite():null;
+  $('#view').innerHTML=karte!==null?karte:pageHead()+(ui.tab==='todo'?viewTodo():ui.tab==='plan'?viewPlan():ui.tab==='emp'?viewEmp():ui.tab==='abs'?viewAbs():ui.tab==='spr'?viewSpr():ui.tab==='site'?viewSite():viewData());
   refreshOvDlg();
+  if($('#modal').hidden)dlgFokusZurueck();
 }
 
 /* ---------- Dialoge ---------- */
+/* Zugänglich: Name über die Überschrift (aria-labelledby), Fokusfalle (Tab bleibt im Dialog), beim Schließen Fokus zurück
+   auf das auslösende Element. Öffnet ein Dialog aus einem anderen heraus (Rückfrage, Überschneidung), bleibt der erste Auslöser.
+   Wird nach dem Schließen neu gezeichnet, sucht render() das gleichwertige Element (dlgFokusNachRender). */
+var dlgAusloeser=null,dlgFokusNachRender=null;
+function dlgBenennen(sh){var h=sh&&sh.querySelector('h2');if(!h)return;h.id='dlgTitel';sh.setAttribute('aria-labelledby','dlgTitel')}
+/* Schlüssel aus Tag, name und allen data-*-Attributen; „on“ und „ro“ spiegeln nur den Zustand und wechseln beim Klick. */
+function fokusSchluessel(el){
+  var teile=[el.tagName,el.name||''],at=el.attributes||[];
+  for(var i=0;i<at.length;i++)if(/^data-/.test(at[i].name)&&at[i].name!=='data-on'&&at[i].name!=='data-ro')teile.push(at[i].name+'='+at[i].value);
+  return teile.sort().join('|');
+}
+function fokusFinden(k){
+  var alle=document.querySelectorAll('#view button,#view input,#view select,#view summary,#tabs button,#suchKnopf');
+  for(var i=0;i<alle.length;i++)if(fokusSchluessel(alle[i])===k)return alle[i];
+  return null;
+}
+function dlgFokussierbar(){
+  var sh=$('#modal .sheet');if(!sh)return [];
+  return [].slice.call(sh.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,a[href],[tabindex]:not([tabindex="-1"])')).filter(function(x){return !x.closest('[hidden]')});
+}
+function dlgFokusFalle(ev){
+  var f=dlgFokussierbar();if(!f.length){ev.preventDefault();return}
+  var i=f.indexOf(document.activeElement);
+  if(i<0){ev.preventDefault();f[ev.shiftKey?f.length-1:0].focus()}
+  else if(ev.shiftKey&&i===0){ev.preventDefault();f[f.length-1].focus()}
+  else if(!ev.shiftKey&&i===f.length-1){ev.preventDefault();f[0].focus()}
+}
 function openModal(html){
-  var m=$('#modal');
+  var m=$('#modal'),a=document.activeElement;
+  if(m.hidden)dlgAusloeser=a&&a!==document.body&&document.contains(a)?{el:a,k:fokusSchluessel(a)}:null;
   m.innerHTML='<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';
   m.hidden=false;
+  dlgBenennen(m.querySelector('.sheet'));
   var f=m.querySelector('select,input,button.btn');if(f)f.focus();
 }
-function closeModal(){var m=$('#modal');m.hidden=true;m.innerHTML='';if(ui.ovDlg){ui.ovDlg=null;render()}}
+function closeModal(){
+  var m=$('#modal'),z=dlgAusloeser;dlgAusloeser=null;
+  m.hidden=true;m.innerHTML='';
+  if(z){
+    dlgFokusNachRender=z.k;setTimeout(function(){dlgFokusNachRender=null},0);
+    var ziel=document.contains(z.el)?z.el:fokusFinden(z.k);if(ziel)ziel.focus();
+  }
+  if(ui.ovDlg){ui.ovDlg=null;render()}
+}
+/* Nach dem Neuzeichnen, das auf das Schließen eines Dialogs folgt: Fokus auf das gleichwertige Element, sonst auf die Überschrift. */
+function dlgFokusZurueck(){
+  var k=dlgFokusNachRender,a=document.activeElement;if(!k)return;
+  if(a&&a!==document.body&&document.contains(a))return;
+  var ziel=fokusFinden(k)||document.querySelector('main .pagehead h1');if(ziel)ziel.focus();
+}
 var pending=null;
 function ask(text,yes,label){
   pending=yes;
@@ -1620,6 +2187,62 @@ function ask(text,yes,label){
 }
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},4500)}
 
+/* ---------- Rückgängig ---------- */
+/* Verlauf der letzten Änderungen, nur bis zum Neuladen (nicht gespeichert). Jede ändernde Aktion ruft direkt vor der Änderung
+   (nach der Prüfung der Eingaben) merke('Bezeichnung') auf. save() trägt den Schritt ein, wenn sich der Zustand geändert hat.
+   Der Schnappschuss enthält auch den Block „Krank: …“ in „Zu tun“, damit er nach dem Zurücknehmen zum Zustand passt. */
+var VERLAUF_MAX=10,verlauf=[],vorher=null;
+function schnappschuss(daten){return {daten:daten||JSON.stringify(state),krankBlock:ui.krankBlock?JSON.stringify(ui.krankBlock):''}}
+function merke(bezeichnung){vorher={label:bezeichnung,snap:schnappschuss()}}
+function verlaufEintragen(daten){
+  var v=vorher;vorher=null;
+  if(!v||v.snap.daten===daten)return;
+  var l=verlauf[verlauf.length-1];
+  /* Gleiche Bezeichnung hintereinander (etwa jedes Arbeitszeit-Feld): ein Eintrag, der älteste Schnappschuss bleibt. */
+  if(!(l&&l.label===v.label))verlauf.push(v);
+  if(verlauf.length>VERLAUF_MAX)verlauf.shift();
+  var u=document.querySelector('main .pagehead .undo');if(u)u.outerHTML=undoHtml();
+}
+/* i: Index im Verlauf („Bis hier zurück“); ohne Angabe der letzte Schritt. */
+function rueckgaengig(i){
+  if(!verlauf.length){toast('Nichts rückgängig zu machen.');return}
+  if(i==null||!(i>=0&&i<verlauf.length))i=verlauf.length-1;
+  var e=verlauf[i],n=verlauf.length-i;
+  var a=document.activeElement,imUndo=!!(a&&a.closest&&a.closest('.undo')),k=a&&a!==document.body?fokusSchluessel(a):null,dlgOffen=!$('#modal').hidden;
+  verlauf=verlauf.slice(0,i);vorher=null;
+  state=JSON.parse(e.snap.daten);ui.krankBlock=e.snap.krankBlock?JSON.parse(e.snap.krankBlock):null;
+  pending=null;pendingAbs=null;
+  if(!$('#modal').hidden)closeModal();
+  save();render();
+  if(!dlgOffen){
+    if(imUndo)undoFokus();
+    else{var z=k&&fokusFinden(k),h=document.querySelector('main .pagehead h1');if(z&&!z.disabled)z.focus();else if(h)h.focus()}
+  }
+  toast('Rückgängig gemacht: '+e.label+(n>1?' (und '+(n-1)+(n===2?' späterer Schritt)':' spätere Schritte)'):''));
+}
+function undoHtml(){
+  var l=verlauf[verlauf.length-1];
+  var ico='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  var knopf='<button type="button" class="btn undo-btn" data-act="undo"'+(l?' title="'+esc('Rückgängig: '+l.label)+' (Strg/⌘+Z)" aria-keyshortcuts="Control+Z Meta+Z"':' disabled')+'>'+ico+'<span>'+(l?'Rückgängig: '+esc(l.label):'Nichts rückgängig zu machen')+'</span></button>';
+  var liste=verlauf.length>1?'<details class="undo-verlauf"><summary class="btn">Verlauf <span class="num">('+verlauf.length+')</span></summary><ol>'+verlauf.map(function(h,k){return '<li><span>'+esc(h.label)+'</span><button type="button" class="btn sm" data-act="undo" data-i="'+k+'">'+(k===verlauf.length-1?'Rückgängig':'Bis hier zurück')+'</button></li>'}).reverse().join('')+'</ol></details>':'';
+  return '<div class="undo">'+knopf+liste+'</div>';
+}
+function undoFokus(){
+  var b=document.querySelector('main .pagehead [data-act="undo"]:not([data-i])'),h=document.querySelector('main .pagehead h1');
+  if(b&&!b.disabled)b.focus();else if(h)h.focus();
+}
+function tagKurz(d){return DAYS[dow(d)]+' '+fmtD(d)}
+function nameVon(id){var e=empById(id);return e?e.name:'?'}
+function objektVon(id){var s=siteById(id);return s?s.name:'?'}
+function einsatzText(s){return objektVon(s.siteId)+', '+tagKurz(s.date)+' '+s.start+'–'+s.end}
+function vorschlagText(sid,eid){var s=state.shifts.find(function(x){return x.id===sid});return 'Vorschlag übernommen: '+nameVon(eid)+(s?' ('+objektVon(s.siteId)+', '+tagKurz(s.date)+')':'')}
+function abwesenheitText(a,isEdit){return (isEdit?'Abwesenheit geändert':a.type==='krank'?'Krank gemeldet':a.kind==='schliess'?'Urlaub während Schließtage eingetragen':'Urlaub eingetragen')+': '+nameVon(a.empId)}
+
+/* Neuer Einsatz am Objekt und Tag, mit den Arbeitszeiten des Objekts (sonst 08–12); pre: vorausgewählte Personen. */
+function einsatzNeu(siteId,date,pre){
+  var hs=siteById(siteId),hz=hs?normHours(hs.hours)[dow(date)]:null,ok=hz&&hz.start&&hz.end;
+  shiftForm({siteId:siteId,date:date,start:ok?hz.start:'08:00',end:ok?hz.end:'12:00',empId:'',pre:pre},true);previewNew($('#sf'));
+}
 function shiftForm(sh,isNew){
   var A0=analyze(monday(sh.date));
   var cur0=sh.empId?empById(sh.empId):null,wf=ui.tab==='spr'||!!(cur0&&!isCleaner(cur0)),pool=wf?state.employees.slice():cleaners();
@@ -1655,7 +2278,7 @@ function shiftForm(sh,isNew){
   }else{
     when='<label>Datum<input type="date" name="date" value="'+sh.date+'" required></label>';
   }
-  openModal('<h2>'+(isNew?'Einsatz hinzufügen':'Einsatz bearbeiten')+'</h2>'+(isNew?'<section class="wk" id="wkn" aria-label="Wer kann?"></section>':whoHtml(sh))+dlgIssues+'<form id="sf" data-form="shift" data-id="'+(isNew?'':sh.id)+'"><div class="fields"><label>Objekt<select name="site">'+sites+'</select></label>'+when+'<div class="two"><label>Von<input type="time" name="start" value="'+sh.start+'" step="900" required></label><label>Bis<input type="time" name="end" value="'+sh.end+'" step="900" required></label></div>'+(isNew?empBox+'<ul class="issues" id="prev" aria-live="polite"></ul><div id="vtbox" style="display:grid;gap:12px"></div>':'<label>'+(wf?'Person':'Reinigungskraft')+'<select name="emp">'+emps+'</select></label>'+empMore+vtBlock+alsoBox)+'</div><div class="err" id="err" role="alert"></div><div class="actions-row"><button class="btn primary" type="submit">Speichern</button><button class="btn" type="button" data-act="close">Abbrechen</button>'+(isNew?'':'<span class="spacer"></span><button class="btn danger" type="button" data-act="del-shift" data-id="'+sh.id+'">Löschen</button>')+'</div></form>');
+  openModal('<h2>'+(isNew?'Einsatz hinzufügen':'Einsatz bearbeiten')+'</h2>'+(isNew?'<section class="wk" id="wkn" aria-label="Wer kann?"></section>':whoHtml(sh))+dlgIssues+'<form id="sf" data-form="shift" data-id="'+(isNew?'':sh.id)+'"><div class="fields"><label>Objekt<select name="site">'+sites+'</select></label>'+when+'<div class="two"><label>Von<input type="time" name="start" value="'+sh.start+'" step="900" required></label><label>Bis<input type="time" name="end" value="'+sh.end+'" step="900" required></label></div>'+(isNew?empBox+'<ul class="issues" id="prev" aria-live="polite"></ul><div id="vtbox" style="display:grid;gap:12px"></div>':'<label>'+(wf?'Person':'Reinigungskraft')+'<select name="emp">'+emps+'</select></label>'+(sh.empId&&empById(sh.empId)?'<p class="small karte-m0"><button type="button" class="ov-link" data-act="karte" data-kind="emp" data-id="'+esc(sh.empId)+'">Personenkarte öffnen<span class="sr">: '+esc(empById(sh.empId).name)+'</span></button></p>':'')+empMore+vtBlock+alsoBox)+'</div><div class="err" id="err" role="alert"></div><div class="actions-row"><button class="btn primary" type="submit">Speichern</button><button class="btn" type="button" data-act="close">Abbrechen</button>'+(isNew?'':'<span class="spacer"></span><button class="btn danger" type="button" data-act="del-shift" data-id="'+sh.id+'">Löschen</button>')+'</div></form>');
 }
 
 /* ---------- Aktionen ---------- */
@@ -1868,7 +2491,7 @@ function sampleSpec(ws){
   return {
     emps:emps,
     sites:sites.map(function(st){return {n:st.n,a:st.a,h:st.v,staff:st.staff,subs:st.subs,field:st.field,known:st.known,cl:st.cl}}),
-    shifts:sh,vt:vt,abs:absSpec
+    shifts:sh,vt:vt,abs:absSpec,zeitAenderungen:[]
   };
 }
 function sampleMerge(){
@@ -1918,47 +2541,68 @@ function sampleMerge(){
   return r;
 }
 function sampleAdd(){
+  merke('Testdaten ergänzt');
   var r=sampleMerge(),n=r.emps+r.sites+r.shifts+r.vt+r.abs+r.cl+r.fill;
   ui.tab='todo';save();render();
   toast(n?'Testdaten ergänzt: '+r.emps+' Mitarbeitende, '+r.sites+' Objekte, '+(r.shifts+r.vt)+' Einsätze, '+r.abs+' Abwesenheiten, '+r.cl+' Schließtage'+(r.fill?', '+r.fill+' leere Felder gefüllt':'')+'. Vorhandenes blieb unverändert.':'Alle Testdaten sind schon vorhanden. Nichts geändert.');
 }
 function sample(){
-  state.employees=[];state.sites=[];state.shifts=[];state.absences=[];state.autoDone={};
+  merke('Testdaten geladen');
+  state.employees=[];state.sites=[];state.shifts=[];state.absences=[];state.autoDone={};state.zeitAenderungen=[];
   sampleMerge();
   ui.tab='todo';save();render();toast('Beispieldaten geladen. Sie enthalten einige offene Einsätze und Abwesenheiten.');
 }
 
+/* Eine gemerkte, aber nicht gespeicherte Aktion (etwa nach einem Eingabefehler) darf nicht an der nächsten Änderung hängen. */
+['click','submit','change'].forEach(function(typ){document.addEventListener(typ,function(){vorher=null},true)});
 document.addEventListener('click',function(ev){
   var el=ev.target.closest('[data-act]');if(!el)return;
   var a=el.dataset.act;
-  if(a==='tab'){ui.tab=el.dataset.tab;render()}
+  if(a==='tab'){karteSchliessen();ui.tab=el.dataset.tab;render()}
+  else if(a==='undo'){rueckgaengig(el.dataset.i===undefined?null:Number(el.dataset.i))}
+  else if(a==='zeit-an'||a==='zeit-weg'){var zm=zeitFallErledigen(el.dataset.id,a==='zeit-an');if(zm){save();render();var zf=document.querySelector('main [data-zeitfall] [data-act="zeit-an"]')||document.querySelector('main h1');if(zf)zf.focus();toast(zm)}}
+  else if(a==='palette'){palOeffnen()}
+  else if(a==='pal-pick'){palAusfuehren(Number(el.dataset.i))}
+  else if(a==='karte'){karteOeffnen(el.dataset.kind,el.dataset.id,undefined,el)}
+  else if(a==='karte-zurueck'){karteZurueck()}
+  else if(a==='karte-krank'){karteKrank(el.dataset.id)}
+  else if(a==='karte-neu'){karteNeuerEinsatz(el.dataset.site||'',el.dataset.emp||'')}
+  else if(a==='karte-urlaub'){var uHatFokus=document.activeElement===el;ui.urlaub=ui.urlaub===el.dataset.id?null:el.dataset.id;render();var uf=ui.urlaub?$('form[data-form="urlaub"] [name="from"]'):uHatFokus?$('main [data-act="karte-urlaub"]'):null;if(uf)uf.focus()}
+  else if(a==='karte-zeiten'){var zHatFokus=document.activeElement===el;ui.zeiten=ui.zeiten&&ui.zeiten.siteId===el.dataset.id?null:zeitenStart(el.dataset.id);render();var zf=ui.zeiten?$('form[data-form="zeiten"] input'):zHatFokus?$('main [data-act="karte-zeiten"]'):null;if(zf)zf.focus()}
+  else if(a==='zeiten-mf'){var Z=ui.zeiten;if(!Z)return;if(!montagKopieren(Z.hours)){$('#zeitenErr').textContent='Trage zuerst die Zeiten für Montag ein.';return}render();var mfb=$('main [data-act="zeiten-mf"]');if(mfb)mfb.focus()}
   else if(a==='todo-f'){var fk=document.activeElement===el;ui.todoF=el.dataset.k;render();if(fk)todoFokusFilter(el.dataset.k)}
-  else if(a==='todo-take'){var tf=document.activeElement===el?todoFokusMerken(el):null,tm=whoTake(el.dataset.sid,el.dataset.emp);if(tm){save();render();todoFokusNach(tf);toast(tm)}}
+  else if(a==='todo-take'){var tf=document.activeElement===el?todoFokusMerken(el):null;merke(vorschlagText(el.dataset.sid,el.dataset.emp));var tm=whoTake(el.dataset.sid,el.dataset.emp);if(tm){save();render();todoFokusNach(tf);toast(tm)}}
   else if(a==='krank-form'){var krankHatFokus=document.activeElement===el,heute=iso(new Date());ui.krank=ui.krank?null:{q:'',emp:'',from:heute,to:heute,aktiv:0,offen:false};render();if(ui.krank)krankFeldFokus('q');else if(krankHatFokus)krankFokusKnopf()}
   else if(a==='krank-pick'){krankWaehle(el.dataset.emp)}
-  else if(a==='krank-alle'){var alleHatFokus=document.activeElement===el,km=krankAlleErsten();save();render();if(alleHatFokus)krankFokusBlock(false);toast(km)}
+  else if(a==='krank-alle'){var alleHatFokus=document.activeElement===el;merke('Alle ersten Vorschläge übernommen');var km=krankAlleErsten();save();render();if(alleHatFokus)krankFokusBlock(false);toast(km)}
   else if(a==='krank-aus'){var ausHatFokus=document.activeElement===el;ui.krankBlock=null;render();if(ausHatFokus)krankFokusKnopf()}
   else if(a==='todo-more'){var ts=state.shifts.find(function(x){return x.id===el.dataset.sid});if(ts)shiftForm(ts,false)}
-  else if(a==='wk'){ui.week=addDays(ui.week,Number(el.dataset.n));render()}
-  else if(a==='today'){ui.week=monday(iso(new Date()));render()}
+  else if(a==='wk'||a==='today'){
+    var wkKey=document.activeElement===el||ui.karte?fokusSchluessel(el):null;
+    ui.week=a==='wk'?addDays(ui.week,Number(el.dataset.n)):monday(iso(new Date()));render();
+    var wkZiel=wkKey&&fokusFinden(wkKey);if(wkZiel)wkZiel.focus();
+  }
+  else if(a==='plan-chip'){ui.plan.chip=el.dataset.k;render();planFokus(el.dataset.k)}
+  else if(a==='plan-alle'){ui.plan.chip='';ui.plan.q='';render();planFokus('')}
   else if(a==='sample'||a==='sample-merge'){sampleAdd()}
-  else if(a==='add'){var hs=siteById(el.dataset.site),hz0=hs?normHours(hs.hours)[dow(el.dataset.date)]:null,okh=hz0&&hz0.start&&hz0.end;shiftForm({siteId:el.dataset.site,date:el.dataset.date,start:okh?hz0.start:'08:00',end:okh?hz0.end:'12:00',empId:'',pre:el.dataset.pre===undefined?undefined:(el.dataset.pre==='-'?[]:el.dataset.pre.split(','))},true);previewNew($('#sf'))}
+  else if(a==='add'){einsatzNeu(el.dataset.site,el.dataset.date,el.dataset.pre===undefined?undefined:(el.dataset.pre==='-'?[]:el.dataset.pre.split(',')))}
   else if(a==='edit'){var s=state.shifts.find(function(x){return x.id===el.dataset.id});if(s)shiftForm(s,false)}
   else if(a==='close'){closeModal();pending=null;pendingAbs=null}
   else if(a==='yes'){var f=pending;pending=null;closeModal();if(f)f()}
   else if(a==='site-open')openOvDlg('site',el.dataset.id);
   else if(a==='team-open')openOvDlg('emp',el.dataset.id);
-  else if(a==='ov-role'){setzeRolle(el.dataset.site,el.dataset.emp,el.dataset.role,el.dataset.on==='1');save();render()}
-  else if(a==='ov-kennt'){setzeKennt(el.dataset.site,el.dataset.emp,el.dataset.on==='1');save();render()}
-  else if(a==='del-closure'){var sc=siteById(el.dataset.site);if(sc){sc.closures=(sc.closures||[]).filter(function(x){return x.id!==el.dataset.id});save();render();toast('Schließtag entfernt')}}
-  else if(a==='del-vt'){var kv=state.shifts.find(function(x){return x.id===el.dataset.id});var pv=kv&&state.shifts.find(function(x){return x.id===kv.forId});state.shifts=state.shifts.filter(function(x){return x.id!==el.dataset.id});save();render();if(pv)shiftForm(pv,false);toast('Vertreter entfernt')}
-  else if(a==='del-shift'){state.shifts=state.shifts.filter(function(x){return x.id!==el.dataset.id&&x.forId!==el.dataset.id});save();closeModal();render();toast('Einsatz gelöscht')}
-  else if(a==='del-emp'){var e=empById(el.dataset.id);var n=state.shifts.filter(function(x){return x.empId===e.id}).length;ask('„'+e.name+'“ löschen? '+(n?n+' Einsätze werden zu offenen Einsätzen.':''),function(){state.shifts=state.shifts.filter(function(x){return !(x.forId&&x.empId===e.id)});state.shifts.forEach(function(x){if(x.empId===e.id)x.empId=''});state.absences=state.absences.filter(function(x){return x.empId!==e.id});state.sites.forEach(function(x){x.staff=(x.staff||[]).filter(function(i){return i!==e.id});x.subs=(x.subs||[]).filter(function(i){return i!==e.id});x.field=(x.field||[]).filter(function(i){return i!==e.id});x.known=(x.known||[]).filter(function(i){return i!==e.id})});state.employees=state.employees.filter(function(x){return x.id!==e.id});save();render();toast('Gelöscht')})}
-  else if(a==='del-site'){var si=siteById(el.dataset.id);var m=state.shifts.filter(function(x){return x.siteId===si.id}).length;ask('Objekt „'+si.name+'“ löschen? '+(m?m+' Einsätze an diesem Objekt werden ebenfalls gelöscht.':''),function(){state.shifts=state.shifts.filter(function(x){return x.siteId!==si.id});state.sites=state.sites.filter(function(x){return x.id!==si.id});save();render();toast('Gelöscht')})}
+  else if(a==='ov-role'){merke('Team geändert: '+objektVon(el.dataset.site));setzeRolle(el.dataset.site,el.dataset.emp,el.dataset.role,el.dataset.on==='1');save();render()}
+  else if(a==='ov-kennt'){merke('Objektkenntnis geändert: '+objektVon(el.dataset.site));setzeKennt(el.dataset.site,el.dataset.emp,el.dataset.on==='1');save();render()}
+  else if(a==='del-closure'){var sc=siteById(el.dataset.site);if(sc){merke('Schließtag entfernt: '+sc.name);sc.closures=(sc.closures||[]).filter(function(x){return x.id!==el.dataset.id});save();render();toast('Schließtag entfernt')}}
+  else if(a==='del-vt'){var kv=state.shifts.find(function(x){return x.id===el.dataset.id});var pv=kv&&state.shifts.find(function(x){return x.id===kv.forId});if(kv)merke('Vertretung entfernt: '+nameVon(kv.empId)+' ('+einsatzText(kv)+')');state.shifts=state.shifts.filter(function(x){return x.id!==el.dataset.id});save();render();if(pv)shiftForm(pv,false);toast('Vertretung entfernt')}
+  else if(a==='del-shift'){var ds0=state.shifts.find(function(x){return x.id===el.dataset.id});if(ds0)merke('Einsatz gelöscht: '+einsatzText(ds0));state.shifts=state.shifts.filter(function(x){return x.id!==el.dataset.id&&x.forId!==el.dataset.id});save();closeModal();render();toast('Einsatz gelöscht')}
+  else if(a==='del-emp'){var e=empById(el.dataset.id);var n=state.shifts.filter(function(x){return x.empId===e.id}).length;ask('„'+e.name+'“ löschen? '+(n?n+' Einsätze werden zu offenen Einsätzen.':''),function(){merke('Person gelöscht: '+e.name);state.shifts=state.shifts.filter(function(x){return !(x.forId&&x.empId===e.id)});state.shifts.forEach(function(x){if(x.empId===e.id)x.empId=''});state.absences=state.absences.filter(function(x){return x.empId!==e.id});state.sites.forEach(function(x){x.staff=(x.staff||[]).filter(function(i){return i!==e.id});x.subs=(x.subs||[]).filter(function(i){return i!==e.id});x.field=(x.field||[]).filter(function(i){return i!==e.id});x.known=(x.known||[]).filter(function(i){return i!==e.id})});state.employees=state.employees.filter(function(x){return x.id!==e.id});save();render();toast('Gelöscht')})}
+  else if(a==='del-site'){var si=siteById(el.dataset.id);var m=state.shifts.filter(function(x){return x.siteId===si.id}).length;ask('Objekt „'+si.name+'“ löschen? '+(m?m+' Einsätze an diesem Objekt werden ebenfalls gelöscht.':''),function(){merke('Objekt gelöscht: '+si.name);state.shifts=state.shifts.filter(function(x){return x.siteId!==si.id});state.sites=state.sites.filter(function(x){return x.id!==si.id});state.zeitAenderungen=state.zeitAenderungen.filter(function(f){return f.siteId!==si.id});save();render();toast('Gelöscht')})}
   else if(a==='abs-merge'||a==='abs-keep'){
     var pa=pendingAbs;pendingAbs=null;
     if(!pa){closeModal();return}
     var absHatFokus=document.activeElement===el;
+    merke(abwesenheitText(pa.cand,pa.isEdit));
     absInsert(pa.cand,pa.isEdit);
     var mc=0;
     if(a==='abs-merge')mc=applyMerge(planMerge(state.absences.filter(function(x){return x.empId===pa.cand.empId})));
@@ -1969,6 +2613,7 @@ document.addEventListener('click',function(ev){
   else if(a==='abs-sync'){syncDialog()}
   else if(a==='abs-sync-do'){
     var unb=$('#unab')&&$('#unab').checked,ch=0;
+    merke('Mit Objektdaten abgeglichen');
     state.absences.filter(function(x){return !x.auto&&x.parts&&x.parts.some(function(p){return p.k==='schliess'})}).forEach(function(x){
       var rm=function(p){return p.k==='schliess'&&(unb||!validPart(p,x.empId))};
       if(x.parts.some(rm)){rebuildWithout(x,rm);ch++}
@@ -1980,18 +2625,18 @@ document.addEventListener('click',function(ev){
   else if(a==='abs-merge-all'){
     var cls2=planMerge(state.absences.slice());
     if(!cls2.length){toast('Keine Überschneidungen vorhanden.');return}
-    pending=function(){var n=applyMerge(planMerge(state.absences.slice()));save();render();toast(zusammengelegtText(n))};
+    pending=function(){merke('Überschneidungen zusammengelegt');var n=applyMerge(planMerge(state.absences.slice()));save();render();toast(zusammengelegtText(n))};
     openModal('<h2>Überschneidungen zusammenlegen</h2><p>Pro Überschneidung gewinnt der längste Zeitraum. Der zusammengelegte Eintrag deckt alle betroffenen Tage ab.</p><ul class="plain small">'+cls2.map(clusterHtml).join('')+'</ul><div class="actions-row"><button class="btn primary" data-act="yes">Zusammenlegen</button><button class="btn" data-act="close">Abbrechen</button></div>');
   }
   else if(a==='edit-abs'){var eab=state.absences.find(function(x){return x.id===el.dataset.id});if(eab)absForm(eab)}
-  else if(a==='del-abs'){state.absences=state.absences.filter(function(x){return x.id!==el.dataset.id});save();closeModal();render();toast('Eintrag gelöscht')}
+  else if(a==='del-abs'){var da0=state.absences.find(function(x){return x.id===el.dataset.id});if(da0)merke('Abwesenheit gelöscht: '+nameVon(da0.empId)+', '+fmtD(da0.from)+'–'+fmtD(da0.to));state.absences=state.absences.filter(function(x){return x.id!==el.dataset.id});save();var daAufKarte=!!el.closest('.karte-liste');closeModal();render();if(daAufKarte){var daZiel=$('#karteT');if(daZiel)daZiel.focus()}toast('Eintrag gelöscht')}
   else if(a==='purge-abs'){
     var cd=new Date();cd.setMonth(cd.getMonth()-6);var cut=iso(cd);
     var old=state.absences.filter(function(x){return x.to<cut}).length;
     if(!old){toast('Nichts zu löschen');return}
-    ask(old+(old===1?' Eintrag':' Einträge')+' löschen, die vor dem '+fmtD(cut)+cut.slice(0,4)+' endeten?',function(){state.absences=state.absences.filter(function(x){return x.to>=cut});save();render();toast('Gelöscht')});
+    merke('Alte Abwesenheiten gelöscht');state.absences=state.absences.filter(function(x){return x.to>=cut});save();render();toast(old+(old===1?' Eintrag':' Einträge')+' gelöscht, die vor dem '+fmtD(cut)+cut.slice(0,4)+' endeten')
   }
-  else if(a==='who-take'){var meldung=whoTake(el.dataset.sid,el.dataset.emp);if(meldung){save();closeModal();render();toast(meldung)}}
+  else if(a==='who-take'){merke(vorschlagText(el.dataset.sid,el.dataset.emp));var meldung=whoTake(el.dataset.sid,el.dataset.emp);if(meldung){save();closeModal();render();toast(meldung)}}
   else if(a==='who-pick')whoPick(el.dataset.emp);
   else if(a==='grid'){
     var rc=el.getBoundingClientRect(),mm=Math.round((((ev.clientY-rc.top)/Number(el.dataset.hp))*60+Number(el.dataset.h0)*60)/15)*15;
@@ -2000,23 +2645,9 @@ document.addEventListener('click',function(ev){
   }
   else if(a==='spr-view'){ui.sprView=el.dataset.v==='cal'?'cal':'plan';render()}
   else if(a==='spr-add'){var td0=iso(new Date());sprAdd(td0>=ui.week&&td0<=addDays(ui.week,6)?td0:ui.week,8*60,true)}
-  else if(a==='hours-mf'){var s6=siteById(el.dataset.id);if(s6){s6.hours=normHours(s6.hours);var mo=s6.hours[0];if(!mo.start||!mo.end){toast('Trage zuerst die Zeiten f\u00fcr Montag ein');return}for(var q=1;q<5;q++)s6.hours[q]={start:mo.start,end:mo.end};save();render();toast('Auf Mo\u2013Fr kopiert')}}
-  else if(a==='genweek'){var r=genWeek(ui.week);if(r.made||r.gaps){state.autoDone=state.autoDone||{};state.autoDone[ui.week]=1}save();render();toast(genMsg(r))}
-  else if(a==='copyweek'){
-    var ws=ui.week,we=addDays(ws,6),c=0;
-    var map={},inW=state.shifts.filter(function(s){return s.date>=ws&&s.date<=we});
-    inW.filter(function(s){return !s.forId}).forEach(function(s){
-      var d=addDays(s.date,7);
-      var ex=state.shifts.find(function(x){return !x.forId&&x.date===d&&x.siteId===s.siteId&&x.empId===s.empId&&x.start===s.start&&x.end===s.end});
-      if(ex){map[s.id]=ex.id;return}
-      var nid=uid();map[s.id]=nid;state.shifts.push({id:nid,siteId:s.siteId,date:d,start:s.start,end:s.end,empId:s.empId});c++;
-    });
-    inW.filter(function(s){return s.forId&&map[s.forId]}).forEach(function(s){
-      var dup=state.shifts.some(function(x){return x.forId===map[s.forId]&&x.empId===s.empId});
-      if(!dup){state.shifts.push({id:uid(),siteId:s.siteId,date:addDays(s.date,7),start:s.start,end:s.end,empId:s.empId,forId:map[s.forId]});c++}
-    });
-    save();toast(c?c+' Einsätze in die nächste Woche kopiert':'Nichts zu kopieren');
-  }
+  else if(a==='hours-mf'){var s6=siteById(el.dataset.id);if(s6){s6.hours=normHours(s6.hours);if(!montagKopieren(s6.hours,true)){toast('Trage zuerst die Zeiten f\u00fcr Montag ein');return}merke('Arbeitszeiten geändert: '+s6.name);var altMf=zeitenKopie(s6.hours);montagKopieren(s6.hours);zeitDialogMerken(s6,altMf);save();render();toast('Auf Mo\u2013Fr kopiert')}}
+  else if(a==='genweek'){fehlendeErgaenzen()}
+  else if(a==='copyweek'){wocheKopieren()}
   else if(a==='copy'){
     var ta=$('#bk');
     var done=function(){toast('Sicherung kopiert')};
@@ -2028,6 +2659,7 @@ document.addEventListener('click',function(ev){
     try{o=JSON.parse(txt)}catch(e){toast('Das ist keine gültige Sicherung');return}
     if(!o||!Array.isArray(o.employees)||!Array.isArray(o.sites)||!Array.isArray(o.shifts)){toast('Sicherung hat das falsche Format');return}
     ask('Alle aktuellen Daten durch die Sicherung ersetzen?',function(){
+      merke('Sicherung eingespielt');
       var str=function(v,n){return String(v==null?'':v).slice(0,n)};
       state={
         employees:o.employees.map(function(e){return {id:str(e.id,20)||uid(),name:str(e.name,40),role:e.role==='aussendienst'?'aussendienst':'reinigung',springer:!!e.springer&&e.role!=='aussendienst',monthHours:normMonthHours({monthHours:e.monthHours,hours:e.hours})}}),
@@ -2036,13 +2668,14 @@ document.addEventListener('click',function(ev){
         absences:(Array.isArray(o.absences)?o.absences:[]).filter(function(a){return /^\d{4}-\d{2}-\d{2}$/.test(a.from)&&/^\d{4}-\d{2}-\d{2}$/.test(a.to)}).map(function(a){return {id:str(a.id,20)||uid(),empId:str(a.empId,20),type:a.type==='krank'?'krank':'urlaub',from:a.from,to:a.to,auto:a.auto?true:undefined,kind:a.kind==='schliess'?'schliess':undefined,siteId:(a.auto||a.kind==='schliess')&&a.siteId?str(a.siteId,20):undefined,closureId:a.auto?str(a.closureId,20):undefined,parts:Array.isArray(a.parts)?a.parts.map(function(p){return {k:p.k==='krank'?'krank':p.k==='schliess'?'schliess':'urlaub',from:str(p.from,10),to:str(p.to,10),site:str(p.site,20),closure:str(p.closure,20)}}).filter(function(p){return /^\d{4}-\d{2}-\d{2}$/.test(p.from)&&/^\d{4}-\d{2}-\d{2}$/.test(p.to)}):undefined}}),
         shifts:o.shifts.filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s.date)&&/^\d{2}:\d{2}$/.test(s.start)&&/^\d{2}:\d{2}$/.test(s.end)}).map(function(s){return {id:str(s.id,20)||uid(),siteId:str(s.siteId,20),date:s.date,start:s.start,end:s.end,empId:str(s.empId,20)}})
       };
+      state.zeitAenderungen=normZeitAenderungen(o.zeitAenderungen,state.sites,state.shifts);
       var ids={};state.employees.forEach(function(e){ids[e.id]=1});
       state.sites.forEach(function(s){var seen={};s.known=s.known.filter(function(id){if(!ids[id]||seen[id])return false;return seen[id]=true})});
       save();render();toast('Sicherung eingespielt');
     },'Ja, ersetzen');
   }
   else if(a==='sample-ask'){ask('Alle aktuellen Daten durch die Testdaten ersetzen? Eigene Einträge gehen verloren. Mit „Testdaten ergänzen“ bleibt alles erhalten.',sample,'Ja, ersetzen')}
-  else if(a==='wipe'){ask('Wirklich alle Mitarbeitenden, Objekte und Einsätze löschen? Das lässt sich nicht rückgängig machen.',function(){state={employees:[],sites:[],shifts:[],absences:[],auto:true,autoDone:{}};save();render();toast('Alle Daten gelöscht')},'Ja, alles löschen')}
+  else if(a==='wipe'){ask('Wirklich alle Mitarbeitenden, Objekte und Einsätze löschen? Bis zum Neuladen der Seite lässt sich das mit „Rückgängig“ zurücknehmen.',function(){merke('Alle Daten gelöscht');state={employees:[],sites:[],shifts:[],absences:[],auto:true,autoDone:{},zeitAenderungen:[]};save();render();toast('Alle Daten gelöscht')},'Ja, alles löschen')}
 });
 
 document.addEventListener('submit',function(ev){
@@ -2051,10 +2684,10 @@ document.addEventListener('submit',function(ev){
   var k=f.dataset.form,fd=new FormData(f);
   if(k==='emp'){
     var n=String(fd.get('name')||'').trim();if(!n)return;
-    var rl=fd.get('role')==='aussendienst'?'aussendienst':'reinigung';state.employees.push({id:uid(),name:n,role:rl,monthHours:normMonatsstunden(parseZahl(fd.get('monthHours'))),springer:rl==='reinigung'&&fd.get('springer')==='on'});save();render();
+    var rl=fd.get('role')==='aussendienst'?'aussendienst':'reinigung';merke('Person angelegt: '+n);state.employees.push({id:uid(),name:n,role:rl,monthHours:normMonatsstunden(parseZahl(fd.get('monthHours'))),springer:rl==='reinigung'&&fd.get('springer')==='on'});save();render();
   }else if(k==='site'){
     var sn=String(fd.get('name')||'').trim();if(!sn)return;
-    state.sites.push({id:uid(),name:sn,address:String(fd.get('address')||'').trim(),note:String(fd.get('note')||'').trim(),staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()});save();render();
+    merke('Objekt angelegt: '+sn);state.sites.push({id:uid(),name:sn,address:String(fd.get('address')||'').trim(),note:String(fd.get('note')||'').trim(),staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()});save();render();
   }else if(k==='closure'){
     var cs=siteById(f.dataset.id),cf=fd.get('from'),ct=fd.get('to');
     if(!cs||!cf||!ct)return;
@@ -2062,6 +2695,7 @@ document.addEventListener('submit',function(ev){
     cs.closures=cs.closures||[];
     if(cs.closures.some(function(x){return x.from<=ct&&x.to>=cf})){toast('Der Zeitraum überschneidet einen vorhandenen Schließtag.');return}
     var ncl={id:uid(),from:cf,to:ct,note:String(fd.get('note')||'').trim().slice(0,60)};
+    merke('Schließtag eingetragen: '+cs.name);
     cs.closures.push(ncl);save();render();
     var nl=cs.closeLeave===false?0:(cs.staff||[]).length,ns2=state.shifts.filter(function(x){return x.siteId===cs.id&&x.date>=cf&&x.date<=ct}).length;
     toast('Schließtag gespeichert.'+(nl?' Den Urlaub für die festen Mitarbeiter trägst du unter „Abwesenheiten“ mit „Mit Objektdaten abgleichen“ ein.':'')+(ns2?' '+ns2+(ns2===1?' Einsatz liegt':' Einsätze liegen')+' an Schließtagen, siehe Wochenplan.':''));
@@ -2071,33 +2705,40 @@ document.addEventListener('submit',function(ev){
     if(!ee||!ef||!eto){eerr.textContent='Bitte alle Felder ausf\u00fcllen.';return}
     if(eto<ef){eerr.textContent='\u201eBis\u201c darf nicht vor \u201eVon\u201c liegen.';return}
     var candE={id:ed.id,empId:ee,type:et==='krank'?'krank':'urlaub',from:ef,to:eto};if(et==='schliess')candE.kind='schliess';if(absUeberschneidet(ee,ef,eto,ed.id)){absDecision(candE,true);return}
-    ed.empId=ee;ed.type=et==='krank'?'krank':'urlaub';ed.from=ef;ed.to=eto;delete ed.parts;delete ed.auto;delete ed.closureId;delete ed.kind;if(et==='schliess')ed.kind='schliess';if(ed.kind!=='schliess')delete ed.siteId;save();closeModal();
+    merke(abwesenheitText(candE,true));ed.empId=ee;ed.type=et==='krank'?'krank':'urlaub';ed.from=ef;ed.to=eto;delete ed.parts;delete ed.auto;delete ed.closureId;delete ed.kind;if(et==='schliess')ed.kind='schliess';if(ed.kind!=='schliess')delete ed.siteId;save();closeModal();
     var cn2=state.shifts.filter(function(x){return x.empId===ee&&x.date>=ef&&x.date<=eto}).length;
     render();toast(cn2?'Gespeichert. '+cn2+(cn2===1?' Einsatz liegt':' Eins\u00e4tze liegen')+' in dem Zeitraum, siehe Wochenplan.':'Abwesenheit aktualisiert');
+  }else if(k==='urlaub'){urlaubEintragen(f)
+  }else if(k==='zeiten'){
+    var zs=siteById(f.dataset.id),zfehler=ui.zeiten?zeitenFehler(ui.zeiten.hours):'';if(!zs||!ui.zeiten)return;
+    if(zfehler){$('#zeitenErr').textContent=zfehler;return}
+    zeitenSpeichern(zs,ui.zeiten.hours);
   }else if(k==='krank'){
     var krankForm=ui.krank,krankFehler=$('#krankErr'),krankPersonId=fd.get('emp'),krankVon=fd.get('from'),krankBis=fd.get('to');if(!krankForm)return;
     if(!krankPersonId){var krankGesucht=String(fd.get('q')||'').trim().toLowerCase(),krankKandidaten=krankSuche(krankGesucht),krankGenau=krankKandidaten.filter(function(e){return e.name.toLowerCase()===krankGesucht});krankPersonId=krankGenau.length?krankGenau[0].id:krankKandidaten.length===1?krankKandidaten[0].id:''}
     if(!krankPersonId||!empById(krankPersonId)){krankFehler.textContent='Bitte eine Person aus der Trefferliste wählen.';return}
     if(!krankVon||!krankBis){krankFehler.textContent='Bitte „Von“ und „Bis“ ausfüllen.';return}
     if(krankBis<krankVon){krankFehler.textContent='„Bis“ darf nicht vor „Von“ liegen.';return}
-    var krankEintrag={id:uid(),empId:krankPersonId,type:'krank',from:krankVon,to:krankBis},krankFokusImFormular=f.contains(document.activeElement);
-    if(absUeberschneidet(krankPersonId,krankVon,krankBis)){absDecision(krankEintrag,false,function(vorab,fokus){krankFertig(krankEintrag,vorab,fokus)});return}
-    absInsert(krankEintrag,false);krankFertig(krankEintrag,'',krankFokusImFormular);
+    var krankEintrag={id:uid(),empId:krankPersonId,type:'krank',from:krankVon,to:krankBis};
+    abwesenheitEintragen(krankEintrag,f.contains(document.activeElement),function(vorab,fokus){krankFertig(krankEintrag,vorab,fokus)});
   }else if(k==='abs'){
     var ae=fd.get('emp'),at=fd.get('type'),af=fd.get('from'),ato=fd.get('to'),aerr=$('#aerr');
     if(!ae||!af||!ato){aerr.textContent='Bitte alle Felder ausfüllen.';return}
     if(ato<af){aerr.textContent='„Bis“ darf nicht vor „Von“ liegen.';return}
-    var candA={id:uid(),empId:ae,type:at==='krank'?'krank':'urlaub',from:af,to:ato};if(at==='schliess')candA.kind='schliess';if(absUeberschneidet(ae,af,ato)){absDecision(candA,false);return}
-    var nA={id:uid(),empId:ae,type:at==='krank'?'krank':'urlaub',from:af,to:ato};if(at==='schliess')nA.kind='schliess';state.absences.push(nA);save();
-    var cn=state.shifts.filter(function(x){return x.empId===ae&&x.date>=af&&x.date<=ato}).length;
-    render();toast(cn?'Gespeichert. '+cn+(cn===1?' Einsatz liegt':' Einsätze liegen')+' in dem Zeitraum, siehe Wochenplan.':'Abwesenheit gespeichert');
+    var candA={id:uid(),empId:ae,type:at==='krank'?'krank':'urlaub',from:af,to:ato};if(at==='schliess')candA.kind='schliess';
+    abwesenheitEintragen(candA,false,function(vorab){
+      save();render();
+      var cn=state.shifts.filter(function(x){return x.empId===ae&&x.date>=af&&x.date<=ato}).length,
+        einsaetze=cn?cn+(cn===1?' Einsatz liegt':' Einsätze liegen')+' in dem Zeitraum, siehe Wochenplan.':'';
+      toast(vorab?vorab+(einsaetze?' '+einsaetze:''):cn?'Gespeichert. '+einsaetze:'Abwesenheit gespeichert');
+    });
   }else if(k==='shift'){
     var start=fd.get('start'),end=fd.get('end'),err=$('#err');
     if(!start||!end||tmin(end)<=tmin(start)){err.textContent='„Bis“ muss nach „Von“ liegen. Einsätze über Mitternacht bitte in zwei Einsätze aufteilen.';return}
     var id=f.dataset.id,site=fd.get('site'),emp=fd.get('emp')||'';
     if(id){
       var s=state.shifts.find(function(x){return x.id===id});
-      if(s){s.siteId=site;s.date=fd.get('date');s.start=start;s.end=end;s.empId=emp;
+      if(s){merke('Einsatz bearbeitet: '+einsatzText(s));s.siteId=site;s.date=fd.get('date');s.start=start;s.end=end;s.empId=emp;
         state.shifts.forEach(function(x){if(x.forId===s.id){x.siteId=site;x.date=s.date;x.start=start;x.end=end}});
         fd.getAll('vt').forEach(function(vid){if(vid&&vid!==emp)state.shifts.push({id:uid(),siteId:site,date:s.date,start:start,end:end,empId:vid,forId:s.id})});
         var plus=fd.getAll('more').filter(function(x){return x!==emp}),team=[emp].concat(plus);
@@ -2108,6 +2749,7 @@ document.addEventListener('submit',function(ev){
       var ds=fd.getAll('day');
       if(!ds.length){err.textContent='Wähle mindestens einen Tag.';return}
       var es=fd.getAll('emps');if(!es.length)es=[''];
+      var nNeu=ds.length*es.length;merke((nNeu===1?'Einsatz angelegt: ':nNeu+' Einsätze angelegt: ')+objektVon(site)+(ds.length===1?', '+tagKurz(ds[0]):''));
       ds.forEach(function(d){es.forEach(function(eid){var pid=uid();state.shifts.push({id:pid,siteId:site,date:d,start:start,end:end,empId:eid});var vid=eid?fd.get('vt_'+eid):'';if(vid&&vid!==eid)state.shifts.push({id:uid(),siteId:site,date:d,start:start,end:end,empId:vid,forId:pid})})});
     }
     save();closeModal();render();
@@ -2117,12 +2759,13 @@ document.addEventListener('submit',function(ev){
 document.addEventListener('change',function(ev){
   var el=ev.target,f=el.dataset&&el.dataset.f;if(!f)return;
   if(f.indexOf('ov-')===0){ovChange(el);return}
-  if(f.indexOf('krank-')===0)return;
-  if(f==='emp-name'){var e=empById(el.dataset.id);if(e){var v=el.value.trim();if(v){e.name=v.slice(0,40)}else el.value=e.name}}
-  else if(f==='emp-monatsstunden'){var e2=empById(el.dataset.id);if(e2){var h=normMonatsstunden(parseZahl(el.value)||e2.monthHours);e2.monthHours=h;el.value=formatZahl(h)}}
-  else if(f==='site-name'){var s=siteById(el.dataset.id);if(s){var v2=el.value.trim();if(v2){s.name=v2.slice(0,60)}else el.value=s.name}}
-  else if(f==='site-note'){var s2=siteById(el.dataset.id);if(s2)s2.note=el.value.trim().slice(0,120)}
-  else if(f==='hidesick'){state.hideSick=el.checked;save();render();return}
+  if(f.indexOf('krank-')===0||f==='plan-q'||f.indexOf('pal-')===0||f.indexOf('zeiten-')===0)return;
+  var personGeaendert=function(e){if(e)merke('Person geändert: '+e.name)},objektGeaendert=function(x){if(x)merke('Objekt geändert: '+x.name)};
+  if(f==='emp-name'){var e=empById(el.dataset.id);personGeaendert(e);if(e){var v=el.value.trim();if(v){e.name=v.slice(0,40)}else el.value=e.name}}
+  else if(f==='emp-monatsstunden'){var e2=empById(el.dataset.id);personGeaendert(e2);if(e2){var h=normMonatsstunden(parseZahl(el.value)||e2.monthHours);e2.monthHours=h;el.value=formatZahl(h)}}
+  else if(f==='site-name'){var s=siteById(el.dataset.id);objektGeaendert(s);if(s){var v2=el.value.trim();if(v2){s.name=v2.slice(0,60)}else el.value=s.name}}
+  else if(f==='site-note'){var s2=siteById(el.dataset.id);objektGeaendert(s2);if(s2)s2.note=el.value.trim().slice(0,120)}
+  else if(f==='hidesick'){merke('Einstellung geändert');state.hideSick=el.checked;save();render();return}
   else if(f==='spr-toggle'){ui.sprHide=ui.sprHide||{};if(el.checked)delete ui.sprHide[el.dataset.id];else ui.sprHide[el.dataset.id]=1;render();return}
   else if(f==='emp-role'){
     var e4=empById(el.dataset.id);
@@ -2130,6 +2773,7 @@ document.addEventListener('change',function(ev){
       var nr=el.value==='aussendienst'?'aussendienst':'reinigung';
       if(nr===(e4.role||'reinigung'))return;
       var applyRole=function(){
+        merke('Funktion geändert: '+e4.name);
         e4.role=nr;
         if(nr==='aussendienst'){e4.springer=false;state.sites.forEach(function(x){x.staff=(x.staff||[]).filter(function(i){return i!==e4.id});x.subs=(x.subs||[]).filter(function(i){return i!==e4.id})});state.shifts=state.shifts.filter(function(x){return !(x.forId&&x.empId===e4.id)});state.shifts.forEach(function(x){if(x.empId===e4.id)x.empId=''})}
         else{state.sites.forEach(function(x){x.field=(x.field||[]).filter(function(i){return i!==e4.id})})}
@@ -2140,14 +2784,14 @@ document.addEventListener('change',function(ev){
     }
     return;
   }
-  else if(f==='site-closeleave'){var s8=siteById(el.dataset.id);if(s8){s8.closeLeave=el.checked;save();render();return}}
-  else if(f==='site-field'){var s7=siteById(el.dataset.id);if(s7){var v7=el.value;s7.field=(s7.field||[]).filter(function(x){return x!==v7});if(el.checked)s7.field.push(v7);save();render();return}}
-  else if(f==='emp-springer'){var e3=empById(el.dataset.id);if(e3)e3.springer=el.checked;save();render();return}
+  else if(f==='site-closeleave'){var s8=siteById(el.dataset.id);if(s8){objektGeaendert(s8);s8.closeLeave=el.checked;save();render();return}}
+  else if(f==='site-field'){var s7=siteById(el.dataset.id);if(s7){objektGeaendert(s7);var v7=el.value;s7.field=(s7.field||[]).filter(function(x){return x!==v7});if(el.checked)s7.field.push(v7);save();render();return}}
+  else if(f==='emp-springer'){var e3=empById(el.dataset.id);personGeaendert(e3);if(e3)e3.springer=el.checked;save();render();return}
   else if(f==='load-view'){ui.loadView=(el.value==='day'||el.value==='month')?el.value:'week';render();return}
   else if(f==='load-day'){ui.loadDay=el.value;render();return}
-  else if(f==='auto'){state.auto=el.checked;save();render();return}
-  else if(f==='site-hours'){var s5=siteById(el.dataset.id);if(s5){s5.hours=normHours(s5.hours);var hh=s5.hours[Number(el.dataset.day)];hh[el.dataset.k]=tOk(el.value)?el.value:'';if(hh.start&&hh.end&&tmin(hh.end)<=tmin(hh.start)){hh[el.dataset.k]='';el.value='';toast('Das Ende muss nach dem Beginn liegen')}}}
-  else if(f==='site-addr'){var s3=siteById(el.dataset.id);if(s3)s3.address=el.value.trim().slice(0,120)}
+  else if(f==='auto'){merke('Einstellung geändert');state.auto=el.checked;save();render();return}
+  else if(f==='site-hours'){var s5=siteById(el.dataset.id);if(s5){merke('Arbeitszeiten geändert: '+s5.name);var altVor=zeitenKopie(s5.hours);s5.hours=normHours(s5.hours);var hh=s5.hours[Number(el.dataset.day)];hh[el.dataset.k]=tOk(el.value)?el.value:'';if(hh.start&&hh.end&&tmin(hh.end)<=tmin(hh.start)){hh[el.dataset.k]='';el.value='';toast('Das Ende muss nach dem Beginn liegen')}var zw=zeitDialogMerken(s5,altVor),zh=$('#zeitHinweis');if(zh)zh.textContent=zw.text}}
+  else if(f==='site-addr'){var s3=siteById(el.dataset.id);objektGeaendert(s3);if(s3)s3.address=el.value.trim().slice(0,120)}
   save();
 });
 
@@ -2161,7 +2805,10 @@ function ovChange(el){
    render() ersetzt die ganze Ansicht samt Suchfeld, dadurch ginge beim Tippen der Fokus (und die Cursorposition) verloren. */
 document.addEventListener('input',function(ev){
   var el=ev.target,f=el.dataset&&el.dataset.f;
-  if(f==='ov-site-q'){ui.ovSite.q=el.value;$('#ovRes').innerHTML=siteTable()}
+  if(f==='plan-q'){ui.plan.q=el.value;planSucheAkt()}
+  else if(f==='pal-q'&&ui.pal){ui.pal.q=el.value;ui.pal.aktiv=0;palZeigen()}
+  else if(f==='zeiten-h'&&ui.zeiten){ui.zeiten.hours[Number(el.dataset.day)][el.dataset.k]=tOk(el.value)?el.value:'';zeitenWirkungAkt()}
+  else if(f==='ov-site-q'){ui.ovSite.q=el.value;$('#ovRes').innerHTML=siteTable()}
   else if(f==='ov-team-q'){ui.ovTeam.q=el.value;$('#ovRes').innerHTML=teamErgebnis()}
   else if(f==='ov-pick'){ui.ovPick=el.value;var box=el.parentNode.querySelector('.ov-pickbox');if(box)box.innerHTML=ovPickFill(el.dataset.kind,el.dataset.id)}
   else if(f==='krank-q'&&ui.krank){
@@ -2173,7 +2820,13 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('keydown',function(ev){
   var el=ev.target;
+  if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&(ev.key==='k'||ev.key==='K')){
+    ev.preventDefault();
+    if(palOffen())closeModal();else if($('#modal').hidden)palOeffnen();
+    return;
+  }
   if(el.dataset&&el.dataset.f==='krank-q'&&ui.krank)krankTaste(ev);
+  else if(el.dataset&&el.dataset.f==='pal-q'&&ui.pal)palTasteGedrueckt(ev);
 });
 document.addEventListener('focusout',function(ev){
   var el=ev.target;
@@ -2189,12 +2842,21 @@ document.addEventListener('mouseover',function(ev){
   if(el&&el.dataset&&el.dataset.id){var t=$('#tip'),h=shiftTip(el.dataset.id);if(t&&h){t.innerHTML=h;t.hidden=false;tipMove(ev)}else tipHide()}
   else tipHide();
 });
+document.addEventListener('click',function(ev){var vd=document.querySelector('.undo-verlauf[open]');if(vd&&!vd.contains(ev.target))vd.open=false});
 document.addEventListener('mousemove',tipMove);
 document.addEventListener('mouseout',function(ev){var rt=ev.relatedTarget;if(!(rt&&rt.closest&&rt.closest('.chip')))tipHide()});
 document.addEventListener('click',tipHide,true);
 document.addEventListener('toggle',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.alert!==undefined){var now=t.open?'1':'0';if(now!==t.dataset.ro){ui.alertOpen=t.open;t.dataset.ro=now}}},true);
-document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('#modal').hidden){closeModal();pending=null}});
+document.addEventListener('keydown',function(ev){
+  var offen=!$('#modal').hidden;
+  if(ev.key==='Escape'&&offen){closeModal();pending=null;return}
+  if(ev.key==='Escape'){var vd=document.querySelector('.undo-verlauf[open]');if(vd){vd.open=false;vd.querySelector('summary').focus();return}}
+  if(ev.key==='Tab'&&offen){dlgFokusFalle(ev);return}
+  var t=ev.target,feld=!!(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable));
+  if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&(ev.key==='z'||ev.key==='Z')&&!feld&&!offen){ev.preventDefault();rueckgaengig()}
+});
 
+$('#suchKnopf').dataset.kbd=palTaste();
 render();
 })();
 </script>
