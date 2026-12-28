@@ -298,7 +298,6 @@ table.abs-t th,table.abs-t td{border-right:0;padding:var(--s3) var(--s2)}
 table.mini{min-width:0}
 table.mini th,table.mini td{border-right:0;padding:var(--s1) var(--s2);font-size:var(--fs-14)}
 table.mini thead th{background:transparent;color:var(--muted)}
-.sprpeople{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4)}
 
 /* Übersichten (Objekte, Team): ov-… */
 .ov-tags{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
@@ -327,11 +326,6 @@ table.mini thead th{background:transparent;color:var(--muted)}
 
 /* Springer-Kalender (hier trägt Farbe die Person) */
 .gcal{display:grid;grid-template-columns:230px minmax(0,1fr);gap:var(--s4);align-items:start}
-.gcal-side .panel{padding:var(--s3)}
-.gcal-cal{display:flex;flex-direction:row;align-items:center;gap:var(--s2);font-weight:500;padding:var(--s1) 0;font-size:var(--fs-14)}
-.gcal-cal input{accent-color:var(--c,var(--accent));width:16px;height:16px;min-height:0;padding:0;margin:0}
-.gcal-cal small{display:block;font-size:var(--fs-12)}
-.sprpeople .gcal-cal small{display:inline-block}
 .gtitle{font-size:var(--fs-18);margin-left:var(--s2)}
 .gscroll{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:auto;max-height:640px}
 .gwrap{min-width:830px}
@@ -342,6 +336,9 @@ table.mini thead th{background:transparent;color:var(--muted)}
 .gdayh b{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:50%;font-size:var(--fs-18);font-weight:500}
 .gdayh.today b{background:var(--accent);color:var(--accent-ink)}
 .gdayh.today small{color:var(--accent)}
+.gdayh.feiertag{background:color-mix(in srgb,var(--feiertag) 10%,var(--surface))}
+.gdayh.feiertag small{color:var(--feiertag)}
+.gdayh .feiertag-name{margin:var(--s1) auto 0}
 .gallday{display:grid;grid-template-columns:56px minmax(0,1fr);border-top:1px solid var(--line)}
 .glbl{font-size:var(--fs-12);color:var(--muted);padding:var(--s2) var(--s2) 0 0;text-align:right}
 .gabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:24px;gap:var(--s1) 0;padding:var(--s1) 0;min-height:32px;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100% / 7) 100%}
@@ -350,6 +347,7 @@ table.mini thead th{background:transparent;color:var(--muted)}
 .gtime{position:absolute;right:var(--s2);transform:translateY(-50%);font-size:var(--fs-12);color:var(--muted)}
 .gday{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:100% var(--hh)}
 .gday.today{background-color:color-mix(in srgb,var(--accent) 6%,transparent)}
+.gday.feiertag{background-color:color-mix(in srgb,var(--feiertag) 8%,transparent)}
 .gev{position:absolute;border:0;border-radius:var(--r-sm);color:var(--on-event);background:var(--c);font:inherit;font-size:var(--fs-12);line-height:1.25;text-align:left;padding:var(--s1) var(--s2);overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px var(--surface)}
 .gev b{display:block;font-weight:600}
 .gev .gn{display:block;opacity:.85}
@@ -418,7 +416,6 @@ table.mini thead th{background:transparent;color:var(--muted)}
 #tip .tbad{color:var(--bad);font-weight:600}
 
 /* Schmale Fenster */
-@media (max-width:820px){.gcal{grid-template-columns:1fr}}
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
   .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;gap:0;padding:var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom,0px));z-index:40;border-top:1px solid var(--line-strong)}
@@ -451,6 +448,46 @@ table.mini thead th{background:transparent;color:var(--muted)}
   .toolbar .week{font-size:var(--fs-16)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Springer & Außendienst: Personen mit Häkchen wie im Google Kalender, ein Kalender für alle */
+.spr-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s3)}
+.spr-side>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s2);font-weight:600}
+.spr-side>summary::-webkit-details-marker{display:none}
+.spr-side>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+.spr-side:not([open])>summary::after{content:"▸"}
+.spr-side h3{font-size:var(--fs-13);font-weight:600;color:var(--muted);margin:var(--s3) 0 var(--s1)}
+.spr-zahl{font-weight:400;color:var(--muted);font-size:var(--fs-13)}
+.spr-alle{display:flex;gap:var(--s3);font-size:var(--fs-13);margin-top:var(--s2)}
+.spr-alle button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.spr-cal{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:var(--s2);padding:3px var(--s1);margin:0;border-radius:var(--r-sm);font-size:var(--fs-14);font-weight:500;color:var(--ink);cursor:pointer}
+.spr-cal:hover{background:var(--sunken)}
+.spr-cal input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;min-height:0;margin:0;padding:0;border:2px solid var(--c);border-radius:3px;background:transparent;display:grid;place-content:center;cursor:pointer}
+.spr-cal input:checked{background:var(--c)}
+.spr-cal input:checked::after{content:"";width:5px;height:9px;border:solid var(--on-event);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.spr-cal input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spr-cal span{flex:1;min-width:0}
+.spr-cal small{color:var(--muted);font-size:var(--fs-12);margin-left:var(--s1)}
+.spr-leer{padding:var(--s5);text-align:center;color:var(--muted)}
+.gcal-main{min-width:0}
+.gev.spr-ev{box-shadow:0 0 0 1px var(--surface),-2px 0 0 var(--surface)}
+.gev.spr-ev:hover,.gev.spr-ev:focus-visible{z-index:20!important}
+.gev.spr-ev.bad{box-shadow:inset 0 0 0 2px var(--bad),0 0 0 1px var(--surface)}
+.gab.spr-gab{background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+
+/* Schmale Fenster: nichts darf aus dem Bild ragen */
+@media (max-width:820px){.gcal{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  table.abs-t{min-width:0}
+  table.abs-t thead{display:none}
+  table.abs-t tr{display:grid;grid-template-columns:1fr auto;gap:0 var(--s2);border-bottom:1px solid var(--line);padding:var(--s2) 0}
+  table.abs-t td{display:block;border:0;padding:2px var(--s2)}
+  table.abs-t td:last-child{grid-column:1/-1;padding-top:var(--s2)}
+  .side{padding-left:2px;padding-right:2px}
+  .side nav{gap:0}
+  .side nav button,.such-knopf{padding:var(--s2) 0}
+  .lbl-s{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:420px){.such-knopf{width:42px}}
 </style>
 </head>
 <body>
@@ -1712,59 +1749,69 @@ function sprTable(vis){
   return table;
 }
 
+function sprLeute(){return cleaners().filter(function(e){return e.springer}).concat(fieldStaff())}
+function sprInfo(e,ws){
+  if(isCleaner(e)){var f=Math.min(freieMinuten(e.id,ws),freieMinuten(e.id,addDays(ws,6)));return f>=0?'frei '+fmtH(f)+' h':'überbucht'}
+  var n=state.sites.filter(function(x){return (x.field||[]).indexOf(e.id)>-1}).length;return n+(n===1?' Objekt':' Objekte');
+}
+function sprHaken(e,ws){return '<label class="spr-cal" style="--c:'+eventColor(e.id)+'"><input type="checkbox" data-f="spr-toggle" data-id="'+e.id+'"'+(ui.sprHide[e.id]?'':' checked')+'><span>'+esc(e.name)+' <small>'+sprInfo(e,ws)+'</small></span></label>'}
+/* Personenliste; auf schmalen Bildschirmen anfangs zugeklappt, danach gilt die eigene Wahl (ui.sprSeiteOffen). */
+function sprSeite(all,vis,ws){
+  var sp=all.filter(isCleaner),ad=all.filter(function(e){return !isCleaner(e)});
+  var offen=ui.sprSeiteOffen===undefined?!(window.matchMedia&&window.matchMedia('(max-width:820px)').matches):ui.sprSeiteOffen;
+  return '<details class="spr-side" data-spr-seite'+(offen?' open':'')+'><summary>Personen <span class="spr-zahl">'+vis.length+' von '+all.length+' sichtbar</span></summary>'
+    +'<span class="spr-alle"><button type="button" data-act="spr-alle" data-v="1">Alle zeigen</button><button type="button" data-act="spr-alle" data-v="0">Alle ausblenden</button></span>'
+    +(sp.length?'<h3>Springer</h3>'+sp.map(function(e){return sprHaken(e,ws)}).join(''):'')
+    +(ad.length?'<h3>Außendienst</h3>'+ad.map(function(e){return sprHaken(e,ws)}).join(''):'')+'</details>';
+}
+function sprLeer(){return '<div class="panel spr-leer">Alle Personen sind ausgeblendet. Setze ein Häkchen, um ihre Einsätze zu sehen.</div>'}
+/* „Springer & Außendienst“: Seitenleiste mit Häkchen je Person (Farbe wie im Kalender) und ein Wochenkalender für alle sichtbaren Personen. */
 function viewSpr(){
-  var sp=cleaners().filter(function(e){return e.springer}),ad=fieldStaff(),all=sp.concat(ad);
+  var all=sprLeute();
   if(!all.length)return banner()+'<div class="panel empty"><h2>Keine Springer oder Außendienstmitarbeiter</h2><p>Markiere im Reiter „Mitarbeitende“ Reinigungskräfte als Springer oder lege Außendienstmitarbeiter an. Sie erscheinen dann hier im Kalender mit ihren Einsätzen und Abwesenheiten.</p><div class="actions"><button class="btn primary" data-act="tab" data-tab="emp">Zu den Mitarbeitenden</button></div></div>';
   ui.sprHide=ui.sprHide||{};
-  var vis=all.filter(function(e){return !ui.sprHide[e.id]}),visIds=vis.map(function(e){return e.id}),visSp=vis.filter(isCleaner);
-  var plan=ui.sprView!=='cal';
-  var segHtml='<span class="seg" role="group" aria-label="Ansicht"><button class="btn'+(plan?' primary':'')+'" data-act="spr-view" data-v="plan" aria-pressed="'+plan+'">Wochenplan</button><button class="btn'+(plan?'':' primary')+'" data-act="spr-view" data-v="cal" aria-pressed="'+!plan+'">Kalender</button></span>';
-  if(plan){
-    var bar='<div class="toolbar"><div class="sprpeople">'+all.map(function(e){return '<label class="gcal-cal"><input type="checkbox" data-f="spr-toggle" data-id="'+e.id+'"'+(ui.sprHide[e.id]?'':' checked')+'><span>'+esc(e.name)+' <small class="badge">'+(isCleaner(e)?'Springer':'Außendienst')+'</small></span></label>'}).join('')+'</div><span class="spacer"></span>'+segHtml+'</div>';
-    return banner()+bar+viewPlan({ids:visIds,all:visIds})+'<details class="panel" open style="margin-top:16px"><summary><strong>Objekte und Arbeitszeiten</strong></summary><div style="margin-top:8px">'+sprTable(vis)+'</div></details>';
-  }
-  var ws=ui.week,we=addDays(ws,6),A=analyze(ws),today=iso(new Date()),HP=44;
+  var vis=all.filter(function(e){return !ui.sprHide[e.id]}),ws=ui.week,A=analyseWoche(ws);
+  var titel=parse(addDays(ws,3)).toLocaleDateString('de-DE',{month:'long',year:'numeric'})+' · KW '+isoWeek(ws);
+  var kopf='<div class="toolbar"><button class="btn primary" data-act="spr-add">+ Einsatz</button><button class="btn" data-act="today">Heute</button><button class="btn" data-act="wk" data-n="-7" aria-label="Vorige Woche">‹</button><button class="btn" data-act="wk" data-n="7" aria-label="Nächste Woche">›</button><span class="week gtitle">'+titel+'</span></div>';
+  var objekte='<details class="panel" style="margin-top:16px"><summary><strong>Objekte und Arbeitszeiten</strong></summary><div style="margin-top:8px">'+sprTable(vis)+'</div></details>';
+  return banner()+'<div class="gcal"><aside>'+sprSeite(all,vis,ws)+'</aside><section class="gcal-main">'+kopf+sprKalender(vis,ws,A)+'</section></div>'+objekte;
+}
+/* Ein Wochenkalender für alle sichtbaren Personen. Überschneidungen überlappen versetzt wie im Google Kalender: spätere Spalten rücken nach rechts und liegen oben. */
+function sprKalender(vis,ws,A){
+  if(!vis.length)return sprLeer();
+  var ids=vis.map(function(e){return e.id}),we=addDays(ws,6),today=iso(new Date()),HP=44;
   var days=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)});
-  var evs=state.shifts.filter(function(x){return visIds.indexOf(x.empId)>-1&&x.date>=ws&&x.date<=we});
+  var evs=state.shifts.filter(function(x){return ids.indexOf(x.empId)>-1&&x.date>=ws&&x.date<=we});
   var mn=1440,mx=0;evs.forEach(function(x){mn=Math.min(mn,tmin(x.start));mx=Math.max(mx,tmin(x.end))});
-  var h0=7,h1=19;
-  if(evs.length){h0=Math.max(0,Math.floor(mn/60)-1);h1=Math.min(24,Math.ceil(mx/60)+1)}
-  if(h1-h0<8)h1=Math.min(24,h0+8);
-  if(h1-h0<8)h0=Math.max(0,h1-8);
+  var h0=7,h1=19;if(evs.length){h0=Math.max(0,Math.floor(mn/60)-1);h1=Math.min(24,Math.ceil(mx/60)+1)}
+  if(h1-h0<8)h1=Math.min(24,h0+8);if(h1-h0<8)h0=Math.max(0,h1-8);
   var H=(h1-h0)*HP;
-  var sideItem=function(e,sub){return '<label class="gcal-cal" style="--c:'+eventColor(e.id)+'"><input type="checkbox" data-f="spr-toggle" data-id="'+e.id+'"'+(ui.sprHide[e.id]?'':' checked')+'><span>'+esc(e.name)+'<small class="muted"> '+sub+'</small></span></label>'};
-  var side=(sp.length?'<h3 style="margin-top:0">Springer</h3>'+sp.map(function(e){var free=Math.min(freieMinuten(e.id,ws),freieMinuten(e.id,we));return sideItem(e,free>=0?'frei '+fmtH(free)+' h':'überbucht')}).join(''):'')
-    +(ad.length?'<h3'+(sp.length?'':' style="margin-top:0"')+'>Außendienst</h3>'+ad.map(function(e){var n=state.sites.filter(function(x){return (x.field||[]).indexOf(e.id)>-1}).length;return sideItem(e,n+(n===1?' Objekt':' Objekte'))}).join(''):'');
-  var heads=days.map(function(d,i){return '<div class="gdayh'+(d===today?' today':'')+'"><small>'+DAYS[i]+'</small><b>'+Number(d.slice(8))+'</b></div>'}).join('');
-  var abs=state.absences.filter(function(a){return visIds.indexOf(a.empId)>-1&&a.from<=we&&a.to>=ws}).sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0});
+  var fe=days.map(feiertagAm);
+  var heads=days.map(function(d,i){return '<div class="gdayh'+(d===today?' today':'')+(fe[i]?' feiertag':'')+'"><small>'+DAYS[i]+'</small> <b>'+Number(d.slice(8))+'</b>'+(fe[i]?' <span class="feiertag-name">'+esc(fe[i])+'</span>':'')+'</div>'}).join('');
+  var abs=state.absences.filter(function(a){return ids.indexOf(a.empId)>-1&&a.from<=we&&a.to>=ws}).sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0});
   var lanes=[],absHtml='';
   abs.forEach(function(a){
     var s0=Math.max(0,dayNum(a.from)-dayNum(ws)),e0=Math.min(6,dayNum(a.to)-dayNum(ws)),ln=0;
-    while(lanes[ln]!==undefined&&lanes[ln]>=s0)ln++;
-    lanes[ln]=e0;
-    var emp=empById(a.empId),k=a.type==='urlaub'?'urlaub':(state.hideSick?'neutral':'krank');
-    absHtml+='<button class="gab '+k+'" style="grid-column:'+(s0+1)+'/'+(e0+2)+';grid-row:'+(ln+1)+'" data-act="edit-abs" data-id="'+a.id+'" title="'+esc((emp?emp.name:'')+': '+planLabel(a)+' '+fmtD(a.from)+'\u2013'+fmtD(a.to))+'">'+absIcon(a)+esc(emp?emp.name:'')+' \u00b7 '+planLabel(a)+'</button>';
+    while(lanes[ln]!==undefined&&lanes[ln]>=s0)ln++;lanes[ln]=e0;
+    var emp=empById(a.empId);
+    absHtml+='<button class="gab spr-gab" style="--c:'+eventColor(a.empId)+';grid-column:'+(s0+1)+'/'+(e0+2)+';grid-row:'+(ln+1)+'" data-act="edit-abs" data-id="'+a.id+'" title="'+esc((emp?emp.name:'')+': '+planLabel(a)+' '+fmtD(a.from)+'–'+fmtD(a.to))+'">'+absIcon(a)+esc(emp?emp.name:'')+' · '+planLabel(a)+'</button>';
   });
   var nowD=new Date(),nm=nowD.getHours()*60+nowD.getMinutes();
-  var cols=days.map(function(d){
+  var cols=days.map(function(d,i){
     var list=evs.filter(function(x){return x.date===d}).map(function(x){return {s:x,st:tmin(x.start),en:tmin(x.end)}});
     var html=layoutDay(list).map(function(e){
-      var x=e.s,st=siteById(x.siteId),emp=empById(x.empId);
-      var top=(e.st-h0*60)/60*HP,hgt=Math.max(20,(e.en-e.st)/60*HP-2),left=e.c/e.n*100,w=100/e.n;
-      var bad=A.bad.has(x.id)||A.over.has(x.empId);
-      return '<button class="gev'+(bad?' bad':'')+'" style="top:'+top+'px;height:'+hgt+'px;left:calc('+left+'% + 1px);width:calc('+w+'% - 3px);--c:'+eventColor(x.empId)+'" data-act="edit" data-id="'+x.id+'" title="'+esc((emp?emp.name+', ':'')+(st?st.name:'')+', '+x.start+'\u2013'+x.end+(bad?' (Konflikt)':''))+'"><b>'+x.start+'\u2013'+x.end+'</b>'+esc(st?st.name:'?')+(visSp.length>1&&emp?'<span class="gn">'+esc(emp.name)+'</span>':'')+(x.forId?'<span class="gn">Vertretung für '+esc((function(){var q=state.shifts.find(function(y){return y.id===x.forId}),qe=q&&empById(q.empId);return qe?qe.name:'?'})())+'</span>':'')+'</button>';
+      var x=e.s,st=siteById(x.siteId),emp=empById(x.empId),bad=A.bad.has(x.id)||A.over.has(x.empId);
+      var schritt=e.n>1?Math.min(28,64/(e.n-1)):0,left=e.c*schritt;
+      var top=(e.st-h0*60)/60*HP,hgt=Math.max(20,(e.en-e.st)/60*HP-2);
+      var par=x.forId?state.shifts.find(function(y){return y.id===x.forId}):null,pe=par?empById(par.empId):null;
+      return '<button class="gev spr-ev'+(bad?' bad':'')+'" style="top:'+top+'px;height:'+hgt+'px;left:calc('+left+'% + 1px);width:calc('+(100-left)+'% - 3px);z-index:'+(e.c+1)+';--c:'+eventColor(x.empId)+'" data-act="edit" data-id="'+x.id+'" title="'+esc((emp?emp.name+', ':'')+(st?st.name:'')+', '+x.start+'–'+x.end+(bad?' (Konflikt)':''))+'"><b>'+esc(emp?emp.name:'?')+'</b> <span class="gn">'+x.start+'–'+x.end+' · '+esc(st?st.name:'?')+'</span>'+(pe?' <span class="gn">Vertretung für '+esc(pe.name)+'</span>':'')+'</button>';
     }).join('');
     var now=(d===today&&nm>=h0*60&&nm<=h1*60)?'<div class="gnow" style="top:'+((nm-h0*60)/60*HP)+'px"></div>':'';
-    return '<div class="gday'+(d===today?' today':'')+'" data-act="grid" data-date="'+d+'" data-h0="'+h0+'" data-hp="'+HP+'" style="height:'+H+'px;--hh:'+HP+'px">'+html+now+'</div>';
+    return '<div class="gday'+(d===today?' today':'')+(fe[i]?' feiertag':'')+'" data-act="grid" data-date="'+d+'" data-h0="'+h0+'" data-hp="'+HP+'" style="height:'+H+'px;--hh:'+HP+'px">'+html+now+'</div>';
   }).join('');
   var tl='';for(var h=h0+1;h<h1;h++)tl+='<span class="gtime" style="top:'+((h-h0)*HP)+'px">'+p2(h)+':00</span>';
-  var table=sprTable(vis);
-  var title=parse(addDays(ws,3)).toLocaleDateString('de-DE',{month:'long',year:'numeric'})+' \u00b7 KW '+isoWeek(ws);
-  return banner()+'<div class="gcal"><aside class="gcal-side"><div class="panel"><h2>Personen</h2>'+side+'<p class="muted small" style="margin:8px 0 0">Zuordnung zu Objekten \u00e4nderst du im Reiter \u201eObjekte\u201c. Klick ins leere Raster oder auf \u201e+ Einsatz\u201c legt einen Einsatz an, wie im Wochenplan. Klick auf einen Einsatz \u00f6ffnet ihn, Klick auf einen Ganzt\u00e4gigen die Abwesenheit. Eins\u00e4tze von Au\u00dfendienstmitarbeitenden legst du genauso an.</p></div></aside>'
-   +'<section class="gcal-main"><div class="toolbar"><button class="btn primary" data-act="spr-add">+ Einsatz</button><button class="btn" data-act="today">Heute</button><button class="btn" data-act="wk" data-n="-7" aria-label="Vorige Woche">\u2039</button><button class="btn" data-act="wk" data-n="7" aria-label="N\u00e4chste Woche">\u203a</button><span class="week gtitle">'+title+'</span><span class="spacer"></span>'+segHtml+'</div>'
-   +'<div class="gscroll"><div class="gwrap"><div class="ghead"><div class="grow"><div></div>'+heads+'</div><div class="gallday"><div class="glbl">Ganzt\u00e4gig</div><div class="gabs">'+absHtml+'</div></div></div>'
-   +'<div class="gbody"><div class="gtimes" style="height:'+H+'px">'+tl+'</div>'+cols+'</div></div></div></section></div>'
-   +'<details class="panel" open style="margin-top:16px"><summary><strong>Objekte und Arbeitszeiten</strong></summary><div style="margin-top:8px">'+table+'</div></details>';
+  return '<div class="gscroll"><div class="gwrap"><div class="ghead"><div class="grow"><div></div>'+heads+'</div><div class="gallday"><div class="glbl">Ganztägig</div><div class="gabs">'+absHtml+'</div></div></div>'
+    +'<div class="gbody"><div class="gtimes" style="height:'+H+'px">'+tl+'</div>'+cols+'</div></div></div>';
 }
 
 function viewData(){
@@ -2643,7 +2690,7 @@ document.addEventListener('click',function(ev){
     if(!isFinite(mm))mm=8*60;
     sprAdd(el.dataset.date,Math.max(0,Math.min(mm,23*60+45)),false);
   }
-  else if(a==='spr-view'){ui.sprView=el.dataset.v==='cal'?'cal':'plan';render()}
+  else if(a==='spr-alle'){ui.sprHide=ui.sprHide||{};sprLeute().forEach(function(e){if(el.dataset.v==='1')delete ui.sprHide[e.id];else ui.sprHide[e.id]=1});render()}
   else if(a==='spr-add'){var td0=iso(new Date());sprAdd(td0>=ui.week&&td0<=addDays(ui.week,6)?td0:ui.week,8*60,true)}
   else if(a==='hours-mf'){var s6=siteById(el.dataset.id);if(s6){s6.hours=normHours(s6.hours);if(!montagKopieren(s6.hours,true)){toast('Trage zuerst die Zeiten f\u00fcr Montag ein');return}merke('Arbeitszeiten geändert: '+s6.name);var altMf=zeitenKopie(s6.hours);montagKopieren(s6.hours);zeitDialogMerken(s6,altMf);save();render();toast('Auf Mo\u2013Fr kopiert')}}
   else if(a==='genweek'){fehlendeErgaenzen()}
@@ -2846,7 +2893,7 @@ document.addEventListener('click',function(ev){var vd=document.querySelector('.u
 document.addEventListener('mousemove',tipMove);
 document.addEventListener('mouseout',function(ev){var rt=ev.relatedTarget;if(!(rt&&rt.closest&&rt.closest('.chip')))tipHide()});
 document.addEventListener('click',tipHide,true);
-document.addEventListener('toggle',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.alert!==undefined){var now=t.open?'1':'0';if(now!==t.dataset.ro){ui.alertOpen=t.open;t.dataset.ro=now}}},true);
+document.addEventListener('toggle',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.sprSeite!==undefined){ui.sprSeiteOffen=t.open;return}if(t&&t.dataset&&t.dataset.alert!==undefined){var now=t.open?'1':'0';if(now!==t.dataset.ro){ui.alertOpen=t.open;t.dataset.ro=now}}},true);
 document.addEventListener('keydown',function(ev){
   var offen=!$('#modal').hidden;
   if(ev.key==='Escape'&&offen){closeModal();pending=null;return}
