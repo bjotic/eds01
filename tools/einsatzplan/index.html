@@ -590,7 +590,7 @@ var storageOk=true;
 function load(){
   try{
     var r=localStorage.getItem(KEY);
-    if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.employees)&&Array.isArray(o.sites)&&Array.isArray(o.shifts)){if(!Array.isArray(o.absences))o.absences=[];if(typeof o.auto!=='boolean')o.auto=true;if(!o.autoDone||typeof o.autoDone!=='object')o.autoDone={};o.sites.forEach(function(x){x.staff=Array.isArray(x.staff)?x.staff:[];x.subs=Array.isArray(x.subs)?x.subs:[];x.address=x.address||'';x.hours=normHours(x.hours);x.field=Array.isArray(x.field)?x.field:[];x.closures=Array.isArray(x.closures)?x.closures:[];x.known=Array.isArray(x.known)?x.known:[]});o.employees.forEach(function(e){e.role=e.role==='aussendienst'?'aussendienst':'reinigung';e.monthHours=normMonthHours(e);delete e.hours});o.shifts.forEach(normEinsatzFelder);o.zeitAenderungen=normZeitAenderungen(o.zeitAenderungen,o.sites,o.shifts);return o}}
+    if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.employees)&&Array.isArray(o.sites)&&Array.isArray(o.shifts)){if(!Array.isArray(o.absences))o.absences=[];if(typeof o.auto!=='boolean')o.auto=true;if(!o.autoDone||typeof o.autoDone!=='object')o.autoDone={};o.sites.forEach(function(x){x.staff=Array.isArray(x.staff)?x.staff:[];x.subs=Array.isArray(x.subs)?x.subs:[];x.address=x.address||'';if(x.customerNo!==undefined)x.customerNo=typeof x.customerNo==='string'?x.customerNo.trim().slice(0,20):'';x.hours=normHours(x.hours);x.field=Array.isArray(x.field)?x.field:[];x.closures=Array.isArray(x.closures)?x.closures:[];x.known=Array.isArray(x.known)?x.known:[]});o.employees.forEach(function(e){e.role=e.role==='aussendienst'?'aussendienst':'reinigung';e.monthHours=normMonthHours(e);delete e.hours});o.shifts.forEach(normEinsatzFelder);o.zeitAenderungen=normZeitAenderungen(o.zeitAenderungen,o.sites,o.shifts);return o}}
   }catch(e){storageOk=false}
   return {employees:[],sites:[],shifts:[],absences:[],auto:true,autoDone:{},zeitAenderungen:[]};
 }
@@ -1398,7 +1398,7 @@ function siteList(){
   return state.sites.filter(function(s){
     if(P.show==='nostaff'&&ovHas(s.staff))return false;
     if(P.show==='nosub'&&ovHas(s.subs))return false;
-    if(q&&(s.name+' '+(s.address||'')+' '+(s.staff||[]).concat(s.subs||[]).map(function(i){var e=empById(i);return e?e.name:''}).join(' ')).toLowerCase().indexOf(q)<0)return false;
+    if(q&&(s.name+' '+(s.customerNo||'')+' '+(s.address||'')+' '+(s.staff||[]).concat(s.subs||[]).map(function(i){var e=empById(i);return e?e.name:''}).join(' ')).toLowerCase().indexOf(q)<0)return false;
     return true;
   }).sort(ovBy);
 }
@@ -1407,16 +1407,17 @@ function siteTable(){
   if(!state.sites.length)return '<p class="muted">Noch keine Objekte angelegt.</p>';
   if(!l.length)return '<p class="muted">Keine Objekte gefunden.</p>';
   var team=function(ids){return ovHas(ids)?ovNames(ids,4):ovTag('fehlt','s')};
-  return ovCount(l.length,state.sites.length,'Objekten')+'<div class="gridwrap"><table class="ov-t"><thead><tr><th scope="col">Objekt</th><th scope="col">Arbeitszeiten</th><th scope="col">Feste Mitarbeiter</th><th scope="col">Vertreter</th><th scope="col">Nächster Schließtag</th></tr></thead><tbody>'+l.map(function(s){
+  return ovCount(l.length,state.sites.length,'Objekten')+'<div class="gridwrap"><table class="ov-t"><thead><tr><th scope="col">Objekt</th><th scope="col">Kundennummer</th><th scope="col">Arbeitszeiten</th><th scope="col">Feste Mitarbeiter</th><th scope="col">Vertreter</th><th scope="col">Nächster Schließtag</th></tr></thead><tbody>'+l.map(function(s){
     var ht=siteHoursText(s),nc=nextClosure(s);
-    return '<tr data-act="site-open" data-id="'+s.id+'"><td data-l="Objekt">'+karteLink('site',s.id,s.name)+(s.address?'<small class="addr">'+esc(s.address)+'</small>':'')+'</td>'
+    return '<tr data-act="site-open" data-id="'+s.id+'"><td data-l="Objekt">'+karteLink('site',s.id,s.name)+(s.address?'<small class="addr">'+esc(s.address)+'</small>':'')+(s.note?'<small class="addr">'+esc(s.note)+'</small>':'')+'</td>'
+      +'<td data-l="Kundennummer">'+(s.customerNo?esc(s.customerNo):'<span class="muted">\u2013</span>')+'</td>'
       +'<td data-l="Zeiten">'+(ht?esc(ht):'<span class="muted">\u2013</span>')+'</td><td data-l="Feste Mitarbeiter">'+team(s.staff)+'</td><td data-l="Vertreter">'+team(s.subs)+'</td><td data-l="Schließtag">'+(nc?esc(nc):'<span class="muted">\u2013</span>')+'</td></tr>';
   }).join('')+'</tbody></table></div>';
 }
 function viewSite(){
   var P=ui.ovSite;
-  return banner()+'<section class="panel"><h2>Objekte ('+state.sites.length+')</h2><p class="muted small">Pro Objekt eine Adresse, beliebig viele Reinigungskräfte (feste Mitarbeiter und Vertreter). Eine Person ist pro Objekt entweder fester Mitarbeiter oder Vertreter. Notizen ohne Zugangscodes, Alarmcodes oder Schl\u00fcsselinfos. Zum Bearbeiten ein Objekt in der Tabelle anklicken.</p><form class="inline" data-form="site"><label>Objektname<input name="name" required maxlength="60" autocomplete="off"></label><label>Adresse<input name="address" maxlength="120" autocomplete="off"></label><label>Notiz (optional)<input name="note" maxlength="120" autocomplete="off"></label><button class="btn primary" type="submit">Hinzuf\u00fcgen</button></form>'
-   +'<div class="toolbar ov-bar"><label class="ov-s">Suche<input type="search" data-f="ov-site-q" value="'+esc(P.q)+'" placeholder="Objekt, Adresse oder Person" autocomplete="off"></label>'
+  return banner()+'<section class="panel"><h2>Objekte ('+state.sites.length+')</h2><p class="muted small">Pro Objekt eine Adresse, beliebig viele Reinigungskräfte (feste Mitarbeiter und Vertreter). Eine Person ist pro Objekt entweder fester Mitarbeiter oder Vertreter. Notizen ohne Zugangscodes, Alarmcodes oder Schl\u00fcsselinfos. Zum Bearbeiten ein Objekt in der Tabelle anklicken.</p><form class="inline" data-form="site"><label>Objektname<input name="name" required maxlength="60" autocomplete="off"></label><label>Kundennummer (optional)<input name="customerNo" maxlength="20" autocomplete="off"></label><label>Adresse<input name="address" maxlength="120" autocomplete="off"></label><label>Notiz (optional)<input name="note" maxlength="120" autocomplete="off"></label><button class="btn primary" type="submit">Hinzuf\u00fcgen</button></form>'
+   +'<div class="toolbar ov-bar"><label class="ov-s">Suche<input type="search" data-f="ov-site-q" value="'+esc(P.q)+'" placeholder="Objekt, Kundennummer, Adresse oder Person" autocomplete="off"></label>'
    +'<label>Anzeigen<select data-f="ov-site-show">'+ovOpt('',P.show,'Alle Objekte')+ovOpt('nostaff',P.show,'ohne feste Mitarbeiter')+ovOpt('nosub',P.show,'ohne Vertreter')+'</select></label></div>'
    +'<div id="ovRes">'+siteTable()+'</div></section>';
 }
@@ -1425,7 +1426,7 @@ function siteForm(s){
     var on=(s[list]||[]).indexOf(e.id)>-1;
     return '<label><input type="checkbox" data-f="'+kind+'" data-id="'+s.id+'" value="'+e.id+'"'+(on?' checked':'')+'> '+esc(e.name)+'</label>';
   }).join('')||'<span class="muted small">Noch niemand dieser Funktion angelegt (Reiter „Mitarbeitende“).</span>'};
-  return '<article class="site-card"><div class="site-head"><label>Objektname<input data-f="site-name" data-id="'+s.id+'" value="'+esc(s.name)+'" maxlength="60"></label><label>Adresse (nur eine)<input data-f="site-addr" data-id="'+s.id+'" value="'+esc(s.address||'')+'" maxlength="120" autocomplete="off"></label><label>Notiz<input data-f="site-note" data-id="'+s.id+'" value="'+esc(s.note||'')+'" maxlength="120"></label></div>'
+  return '<article class="site-card"><div class="site-head"><label>Objektname<input data-f="site-name" data-id="'+s.id+'" value="'+esc(s.name)+'" maxlength="60"></label><label>Kundennummer<input data-f="site-custno" data-id="'+s.id+'" value="'+esc(s.customerNo||'')+'" maxlength="20" autocomplete="off"></label><label>Adresse (nur eine)<input data-f="site-addr" data-id="'+s.id+'" value="'+esc(s.address||'')+'" maxlength="120" autocomplete="off"></label><label>Notiz<input data-f="site-note" data-id="'+s.id+'" value="'+esc(s.note||'')+'" maxlength="120"></label></div>'
       +'<fieldset><legend>Arbeitszeiten (leer = kein Einsatz an dem Tag)</legend><div class="hours">'+[0,1,2,3,4,5,6].map(function(i){var h=(s.hours||[])[i]||{start:'',end:''};return '<div class="hrow"><span>'+DAYS[i]+'</span><input type="time" step="900" aria-label="'+DAYS[i]+' von" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="start" value="'+h.start+'"><input type="time" step="900" aria-label="'+DAYS[i]+' bis" data-f="site-hours" data-id="'+s.id+'" data-day="'+i+'" data-k="end" value="'+h.end+'"></div>'}).join('')+'</div><div class="actions-row" style="margin-top:8px"><button class="btn" data-act="hours-mf" data-id="'+s.id+'">Zeiten von Montag auf Mo\u2013Fr kopieren</button></div><p class="small muted" id="zeitHinweis" aria-live="polite">'+esc(zeitFallHinweis(s.id))+'</p></fieldset>'
       +'<fieldset><legend>Feste Mitarbeiter ('+(s.staff||[]).filter(empById).length+')</legend><div class="ov-tags">'+roleChips(s,'staff','u')+'</div></fieldset>'
       +'<fieldset><legend>Vertreter ('+(s.subs||[]).filter(empById).length+')</legend><div class="ov-tags">'+roleChips(s,'subs','')+'</div></fieldset>'
@@ -1642,7 +1643,7 @@ function objektKarte(s){
     return (cl?'<div class="cl">Geschlossen'+(cl.note?'<small>'+esc(cl.note)+'</small>':'')+'</div>':'')+(l.length?cellChips(l,A):'<span class="muted small">–</span>');
   };
   var akt='<div class="actions-row karte-akt"><button type="button" class="btn'+(offen?'':' primary')+'" data-act="karte-zeiten" data-id="'+s.id+'" aria-expanded="'+offen+'">Arbeitszeiten ändern</button><button type="button" class="btn" data-act="karte-neu" data-site="'+s.id+'">Einsatz hinzufügen</button><span class="spacer"></span><button type="button" class="btn" data-act="site-open" data-id="'+s.id+'">Objekt bearbeiten …</button></div>';
-  var daten=karteDaten('Objektdaten',[['Adresse',s.address?esc(s.address):'<span class="muted">–</span>'],['Arbeitszeiten',ht?'<span class="num">'+esc(ht)+'</span>':'<span class="muted">keine</span>'],['Feste Mitarbeiter',kartePersonLinks(s.staff)],['Vertreter',kartePersonLinks(s.subs)],['Zuständiger Außendienst',kartePersonLinks(s.field)],['Nächster Schließtag',nc?esc(nc):'<span class="muted">–</span>']]);
+  var daten=karteDaten('Objektdaten',[['Adresse',s.address?esc(s.address):'<span class="muted">–</span>'],['Notiz',s.note?esc(s.note):'<span class="muted">–</span>'],['Arbeitszeiten',ht?'<span class="num">'+esc(ht)+'</span>':'<span class="muted">keine</span>'],['Feste Mitarbeiter',kartePersonLinks(s.staff)],['Vertreter',kartePersonLinks(s.subs)],['Zuständiger Außendienst',kartePersonLinks(s.field)],['Nächster Schließtag',nc?esc(nc):'<span class="muted">–</span>']]);
   return (s.address?'<p class="karte-meta">'+esc(s.address)+'</p>':'')+akt+(offen?zeitenFormHtml(s):'')+karteWoche(tag)+'<div class="karte-cols">'+daten+'</div>';
 }
 /* Aktionen der Karten nutzen die vorhandenen Abläufe. Krank melden: „Zu tun“ mit vorausgefülltem Formular. */
@@ -2149,20 +2150,20 @@ function genWeek(gws){
     if(!hrs.some(function(h){return h.start&&h.end}))nohrs++;
     for(var i=0;i<7;i++){
       var h=hrs[i];if(!h.start||!h.end)continue;
-      var d=addDays(gws,i),absentN=0;if(closedOn(site.id,d))continue;
+      var d=addDays(gws,i);if(closedOn(site.id,d))continue;
+      /* Abwesende feste Mitarbeiter bekommen den Einsatz trotzdem; er erscheint dann als „Vertretung nötig“. */
       team.forEach(function(eid){
-        if(absOn(eid,d)){absentN++;return}
         var dup=state.shifts.some(function(x){return x.siteId===site.id&&x.date===d&&x.empId===eid&&x.start===h.start&&x.end===h.end});
-        if(!dup){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:eid});made++}
+        if(!dup){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:eid});if(absOn(eid,d))gaps++;else made++}
       });
-      var needOpen=team.length?absentN:1;
-      var have=state.shifts.filter(function(x){return x.siteId===site.id&&x.date===d&&!x.empId&&x.start===h.start&&x.end===h.end}).length;
-      for(var k=have;k<needOpen;k++){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:''});if(team.length)gaps++;else made++}
+      if(team.length)continue;
+      var have=state.shifts.some(function(x){return x.siteId===site.id&&x.date===d&&!x.empId&&x.start===h.start&&x.end===h.end});
+      if(!have){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:''});made++}
     }
   });
   return {made:made,gaps:gaps,nohrs:nohrs};
 }
-function genMsg(r){return (r.made?r.made+(r.made===1?' Einsatz':' Eins\u00e4tze')+' angelegt':'Nichts Neues angelegt')+(r.gaps?'. '+r.gaps+(r.gaps===1?' L\u00fccke':' L\u00fccken')+' wegen Abwesenheit als '+(r.gaps===1?'offener Einsatz':'offene Einsätze'):'')+(r.nohrs?'. '+r.nohrs+(r.nohrs===1?' Objekt hat':' Objekte haben')+' keine Arbeitszeiten':'')}
+function genMsg(r){var n=r.made+r.gaps;return (n?n+(n===1?' Einsatz':' Eins\u00e4tze')+' angelegt':'Nichts Neues angelegt')+(r.gaps?', davon '+r.gaps+' bei Abwesenheit (Vertretung n\u00f6tig)':'')+(r.nohrs?'. '+r.nohrs+(r.nohrs===1?' Objekt hat':' Objekte haben')+' keine Arbeitszeiten':'')}
 /* Montag auf Dienstag bis Freitag kopieren (Formular auf der Karte und Objekt-Dialog); false, wenn Montag leer ist. Mit pruefen nur prüfen. */
 function montagKopieren(hours,pruefen){
   var mo=hours[0];if(!mo.start||!mo.end)return false;
@@ -2651,7 +2652,7 @@ function sampleSpec(ws){
   });
   return {
     emps:emps,
-    sites:sites.map(function(st){return {n:st.n,a:st.a,h:st.v,staff:st.staff,subs:st.subs,field:st.field,known:st.known,cl:st.cl}}),
+    sites:sites.map(function(st,ix){return {n:st.n,a:st.a,k:'K-'+(1001+ix),h:st.v,staff:st.staff,subs:st.subs,field:st.field,known:st.known,cl:st.cl}}),
     shifts:sh,vt:vt,abs:absSpec,zeitAenderungen:[]
   };
 }
@@ -2668,8 +2669,9 @@ function sampleMerge(){
   });
   sp.sites.forEach(function(q){
     var st=sBy(q.n),isNew=!st;
-    if(!st){st={id:uid(),name:q.n,address:q.a,note:'Beispiel',staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()};state.sites.push(st);r.sites++}
+    if(!st){st={id:uid(),name:q.n,customerNo:q.k,address:q.a,note:'Beispiel',staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()};state.sites.push(st);r.sites++}
     else if(!st.address){st.address=q.a;r.fill++}
+    if(!isNew&&!st.customerNo){st.customerNo=q.k;r.fill++}
     if(!normHours(st.hours).some(function(h){return h.start&&h.end})){var o=normHours();q.h[2].forEach(function(i){o[i]={start:q.h[0],end:q.h[1]}});st.hours=o;if(!isNew)r.fill++}
     [['staff',q.staff],['subs',q.subs],['field',q.field]].forEach(function(l){
       if(!(st[l[0]]||[]).length){st[l[0]]=ids(l[1]).filter(function(id){return l[0]==='staff'||(st.staff||[]).indexOf(id)<0});if(!isNew&&st[l[0]].length)r.fill++}
@@ -2825,7 +2827,7 @@ document.addEventListener('click',function(ev){
       var str=function(v,n){return String(v==null?'':v).slice(0,n)};
       state={
         employees:o.employees.map(function(e){return {id:str(e.id,20)||uid(),name:str(e.name,40),role:e.role==='aussendienst'?'aussendienst':'reinigung',springer:!!e.springer&&e.role!=='aussendienst',monthHours:normMonthHours({monthHours:e.monthHours,hours:e.hours})}}),
-        sites:o.sites.map(function(s){return {id:str(s.id,20)||uid(),name:str(s.name,60),note:str(s.note,120),address:str(s.address,120),closeLeave:s.closeLeave!==false,closures:(Array.isArray(s.closures)?s.closures:[]).filter(function(c){return /^\d{4}-\d{2}-\d{2}$/.test(c.from)&&/^\d{4}-\d{2}-\d{2}$/.test(c.to)&&c.from<=c.to}).map(function(c){return {id:str(c.id,20)||uid(),from:c.from,to:c.to,note:str(c.note,60)}}),hours:normHours(s.hours),field:Array.isArray(s.field)?s.field.map(function(x){return str(x,20)}):[],staff:Array.isArray(s.staff)?s.staff.map(function(x){return str(x,20)}):[],subs:Array.isArray(s.subs)?s.subs.map(function(x){return str(x,20)}):[],known:Array.isArray(s.known)?s.known.map(function(x){return str(x,20)}):[]}}),
+        sites:o.sites.map(function(s){return {id:str(s.id,20)||uid(),name:str(s.name,60),customerNo:str(s.customerNo,20).trim(),note:str(s.note,120),address:str(s.address,120),closeLeave:s.closeLeave!==false,closures:(Array.isArray(s.closures)?s.closures:[]).filter(function(c){return /^\d{4}-\d{2}-\d{2}$/.test(c.from)&&/^\d{4}-\d{2}-\d{2}$/.test(c.to)&&c.from<=c.to}).map(function(c){return {id:str(c.id,20)||uid(),from:c.from,to:c.to,note:str(c.note,60)}}),hours:normHours(s.hours),field:Array.isArray(s.field)?s.field.map(function(x){return str(x,20)}):[],staff:Array.isArray(s.staff)?s.staff.map(function(x){return str(x,20)}):[],subs:Array.isArray(s.subs)?s.subs.map(function(x){return str(x,20)}):[],known:Array.isArray(s.known)?s.known.map(function(x){return str(x,20)}):[]}}),
         auto:o.auto!==false,hideSick:!!o.hideSick,autoDone:{},
         absences:(Array.isArray(o.absences)?o.absences:[]).filter(function(a){return /^\d{4}-\d{2}-\d{2}$/.test(a.from)&&/^\d{4}-\d{2}-\d{2}$/.test(a.to)}).map(function(a){return {id:str(a.id,20)||uid(),empId:str(a.empId,20),type:a.type==='krank'?'krank':'urlaub',from:a.from,to:a.to,auto:a.auto?true:undefined,kind:a.kind==='schliess'?'schliess':undefined,siteId:(a.auto||a.kind==='schliess')&&a.siteId?str(a.siteId,20):undefined,closureId:a.auto?str(a.closureId,20):undefined,parts:Array.isArray(a.parts)?a.parts.map(function(p){return {k:p.k==='krank'?'krank':p.k==='schliess'?'schliess':'urlaub',from:str(p.from,10),to:str(p.to,10),site:str(p.site,20),closure:str(p.closure,20)}}).filter(function(p){return /^\d{4}-\d{2}-\d{2}$/.test(p.from)&&/^\d{4}-\d{2}-\d{2}$/.test(p.to)}):undefined}}),
         shifts:o.shifts.filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s.date)&&/^\d{2}:\d{2}$/.test(s.start)&&/^\d{2}:\d{2}$/.test(s.end)}).map(function(s){return normEinsatzFelder({id:str(s.id,20)||uid(),siteId:str(s.siteId,20),date:s.date,start:s.start,end:s.end,empId:str(s.empId,20),title:s.title,address:s.address,note:s.note})})
@@ -2849,7 +2851,7 @@ document.addEventListener('submit',function(ev){
     var rl=fd.get('role')==='aussendienst'?'aussendienst':'reinigung';merke('Person angelegt: '+n);state.employees.push({id:uid(),name:n,role:rl,monthHours:normMonatsstunden(parseZahl(fd.get('monthHours'))),springer:rl==='reinigung'&&fd.get('springer')==='on'});save();render();
   }else if(k==='site'){
     var sn=String(fd.get('name')||'').trim();if(!sn)return;
-    merke('Objekt angelegt: '+sn);state.sites.push({id:uid(),name:sn,address:String(fd.get('address')||'').trim(),note:String(fd.get('note')||'').trim(),staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()});save();render();
+    merke('Objekt angelegt: '+sn);state.sites.push({id:uid(),name:sn,customerNo:String(fd.get('customerNo')||'').trim().slice(0,20),address:String(fd.get('address')||'').trim(),note:String(fd.get('note')||'').trim(),staff:[],subs:[],field:[],closures:[],closeLeave:true,known:[],hours:normHours()});save();render();
   }else if(k==='closure'){
     var cs=siteById(f.dataset.id),cf=fd.get('from'),ct=fd.get('to');
     if(!cs||!cf||!ct)return;
@@ -2929,6 +2931,7 @@ document.addEventListener('change',function(ev){
   else if(f==='emp-monatsstunden'){var e2=empById(el.dataset.id);personGeaendert(e2);if(e2){var h=normMonatsstunden(parseZahl(el.value)||e2.monthHours);e2.monthHours=h;el.value=formatZahl(h)}}
   else if(f==='site-name'){var s=siteById(el.dataset.id);objektGeaendert(s);if(s){var v2=el.value.trim();if(v2){s.name=v2.slice(0,60)}else el.value=s.name}}
   else if(f==='site-note'){var s2=siteById(el.dataset.id);objektGeaendert(s2);if(s2)s2.note=el.value.trim().slice(0,120)}
+  else if(f==='site-custno'){var sK=siteById(el.dataset.id);objektGeaendert(sK);if(sK){sK.customerNo=el.value.trim().slice(0,20);el.value=sK.customerNo}}
   else if(f==='hidesick'){merke('Einstellung geändert');state.hideSick=el.checked;save();render();return}
   else if(f==='spr-toggle'){ui.sprHide=ui.sprHide||{};if(el.checked)delete ui.sprHide[el.dataset.id];else ui.sprHide[el.dataset.id]=1;render();return}
   else if(f==='emp-role'){
