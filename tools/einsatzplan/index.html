@@ -2157,7 +2157,8 @@ function genWeek(gws){
         if(!dup){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:eid});if(absOn(eid,d))gaps++;else made++}
       });
       if(team.length)continue;
-      var have=state.shifts.some(function(x){return x.siteId===site.id&&x.date===d&&!x.empId&&x.start===h.start&&x.end===h.end});
+      /* Ohne feste Mitarbeiter: Jeder Einsatz (offen oder besetzt, ohne Vertretungen), der die Objektzeit überlappt, deckt den Tag ab. */
+      var have=state.shifts.some(function(x){return x.siteId===site.id&&x.date===d&&!x.forId&&x.start<h.end&&x.end>h.start});
       if(!have){state.shifts.push({id:uid(),siteId:site.id,date:d,start:h.start,end:h.end,empId:''});made++}
     }
   });
